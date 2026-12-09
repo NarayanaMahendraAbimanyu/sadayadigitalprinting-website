@@ -1,0 +1,37 @@
+import { NextResponse } from "next/server";
+import cloudinary from "@/lib/cloudinary";
+import { sql } from "@/lib/db";
+import { isAdmin } from "@/lib/auth";
+
+export async function DELETE(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  if (!(await isAdmin())) {
+    return NextResponse.json({ error: "Tidak diizinkan" }, { status: 401 });
+  }
+
+  try {
+    const { id } = await params;
+    const numericId = Number(id);
+    if (!Number.isInteger(numericId)) {
+      return NextResponse.json({ error: "ID tidak valid" }, { status: 400 });
+    }
+
+    const rows = await sql`SELECT public_id FROM gallery WHERE id = ${numericId}`;
+    if (rows.length === 0) {
+      return NextResponse.json({ error: "Foto tidak ditemukan" }, { status: 404 });
+    }
+
+    await cloudinary.uploader.destroy(rows[0].public_id as string);
+    await sql`DELETE FROM gallery WHERE id = ${numericId}`;
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Delete error:", error);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan di server saat menghapus" },
+      { status: 500 }
+    );
+  }
+}
