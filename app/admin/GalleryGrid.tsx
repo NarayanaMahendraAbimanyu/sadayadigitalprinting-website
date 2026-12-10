@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
 import { cloudThumb } from "@/lib/media";
@@ -14,10 +14,28 @@ export type GalleryRow = {
   date: string;
 };
 
+const PAGE_SIZE = 20;
+
+function pageList(current: number, total: number): (number | "gap")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set<number>([1, total, current - 1, current, current + 1]);
+  const sorted = Array.from(pages)
+    .filter((p) => p >= 1 && p <= total)
+    .sort((a, b) => a - b);
+  const result: (number | "gap")[] = [];
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) result.push("gap");
+    result.push(p);
+  });
+  return result;
+}
+
 export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
   const router = useRouter();
+  const top = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [confirming, setConfirming] = useState(false);
@@ -31,7 +49,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
     return map;
   }, [items]);
 
-  const visible = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter(
       (i) =>
@@ -39,6 +57,11 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
         (q === "" || i.title.toLowerCase().includes(q))
     );
   }, [items, filter, query]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(startIndex, startIndex + PAGE_SIZE);
 
   useEffect(() => {
     if (!preview) return;
@@ -48,6 +71,21 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [preview]);
+
+  function changeFilter(value: string) {
+    setFilter(value);
+    setPage(1);
+  }
+
+  function changeQuery(value: string) {
+    setQuery(value);
+    setPage(1);
+  }
+
+  function goToPage(next: number) {
+    setPage(next);
+    top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   function toggle(id: number) {
     setSelected((prev) => {
@@ -103,11 +141,11 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
   ];
 
   return (
-    <section className="min-w-0">
+    <section ref={top} className="min-w-0 scroll-mt-20 lg:scroll-mt-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-base font-semibold">
           Semua foto{" "}
-          <span className="font-normal tabular-nums text-[#7A6F65]">({visible.length})</span>
+          <span className="font-normal tabular-nums text-[#7A6F65]">({filtered.length})</span>
         </h2>
 
         <div className="flex w-full items-center gap-2 sm:w-auto">
@@ -127,7 +165,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => changeQuery(e.target.value)}
               placeholder="Cari judul foto"
               className="w-full rounded-md border border-[#E2D4C1] bg-white py-2 pl-9 pr-3 text-sm outline-none placeholder:text-[#A89B8D] focus:border-[#E8820C] focus:ring-2 focus:ring-[#E8820C]/20"
             />
@@ -136,9 +174,9 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
             <button
               type="button"
               onClick={() => (selecting ? exitSelecting() : setSelecting(true))}
-              className={`shrink-0 rounded-md border px-3.5 py-2 text-sm font-medium ${
+              className={`shrink-0 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${
                 selecting
-                  ? "border-[#1F1A17] bg-[#1F1A17] text-white"
+                  ? "border-[#C96F06] bg-[#C96F06] text-white hover:bg-[#B25E03]"
                   : "border-[#E2D4C1] bg-white text-[#5C5148] hover:border-[#E8820C]/60"
               }`}
             >
@@ -148,17 +186,21 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
         </div>
       </div>
 
-      <div className="mt-4 flex max-w-full gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
+      <div className="mt-4 flex flex-wrap gap-2">
         {chips.map((chip) => {
           const active = filter === chip.value;
+          const empty = chip.count === 0 && chip.value !== "all";
           return (
             <button
               key={chip.value}
               type="button"
-              onClick={() => setFilter(chip.value)}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium ${
+              onClick={() => changeFilter(chip.value)}
+              aria-pressed={active}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
                 active
                   ? "border-[#E8820C] bg-[#E8820C] text-white"
+                  : empty
+                  ? "border-[#EFE6D8] bg-white/60 text-[#A89B8D] hover:border-[#E8820C]/40"
                   : "border-[#E2D4C1] bg-white text-[#5C5148] hover:border-[#E8820C]/60"
               }`}
             >
@@ -172,21 +214,21 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
       </div>
 
       {selecting && (
-        <div className="sticky top-16 z-10 mt-4 flex flex-col gap-3 rounded-lg bg-[#1F1A17] px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between lg:top-4">
+        <div className="sticky top-16 z-10 mt-4 flex flex-col gap-3 rounded-xl bg-[#EB8517] px-4 py-3 text-white shadow-[0_12px_28px_-14px_rgba(201,111,6,0.7)] sm:flex-row sm:items-center sm:justify-between lg:top-4">
           <div className="flex items-center justify-between gap-3 text-sm sm:justify-start">
-            <span className="font-medium tabular-nums">{selected.size} dipilih</span>
+            <span className="font-semibold tabular-nums">{selected.size} dipilih</span>
             <button
               type="button"
               onClick={selectAllVisible}
-              className="text-xs font-medium text-[#F3B466] hover:text-white"
+              className="text-xs font-semibold underline underline-offset-2 hover:text-[#FDF0DF]"
             >
-              {allVisibleSelected ? "Batalkan semua" : "Pilih semua yang tampil"}
+              {allVisibleSelected ? "Batalkan semua" : "Pilih semua di halaman ini"}
             </button>
           </div>
 
           {confirming ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-[#D9CDBD]">
+              <span className="text-xs text-white/90">
                 Hapus {selected.size} foto? Tidak bisa dikembalikan.
               </span>
               <div className="flex gap-2">
@@ -194,7 +236,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   type="button"
                   onClick={() => setConfirming(false)}
                   disabled={busy}
-                  className="rounded-md px-3 py-1.5 text-xs font-medium text-[#D9CDBD] hover:bg-white/10 disabled:opacity-50"
+                  className="rounded-md border border-white/50 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -202,7 +244,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   type="button"
                   onClick={removeSelected}
                   disabled={busy}
-                  className="rounded-md bg-[#C73A2E] px-3 py-1.5 text-xs font-semibold hover:bg-[#A32B20] disabled:opacity-60"
+                  className="rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#C73A2E] hover:bg-[#FDF0DF] disabled:opacity-60"
                 >
                   {busy ? "Menghapus..." : "Ya, hapus"}
                 </button>
@@ -213,7 +255,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
               type="button"
               onClick={() => setConfirming(true)}
               disabled={selected.size === 0}
-              className="rounded-md bg-[#C73A2E] px-3.5 py-2 text-xs font-semibold hover:bg-[#A32B20] disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md bg-white px-3.5 py-2 text-xs font-semibold text-[#C73A2E] transition-colors hover:bg-[#FDF0DF] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Hapus yang dipilih
             </button>
@@ -227,7 +269,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
         </p>
       )}
 
-      {visible.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-[#DCCBB4] bg-white/60 px-6 py-16 text-center">
           <p className="text-sm font-medium">
             {items.length === 0 ? "Galeri masih kosong" : "Tidak ada foto yang cocok"}
@@ -239,7 +281,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4">
           {visible.map((item) => {
             const isSelected = selected.has(item.id);
             return (
@@ -248,7 +290,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                 onClick={selecting ? () => toggle(item.id) : undefined}
                 className={`relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white ${
                   selecting ? "cursor-pointer" : ""
-                } ${isSelected ? "border-[#E8820C] ring-2 ring-[#E8820C]/30" : "border-[#EADFD0]"}`}
+                } ${isSelected ? "border-[#E8820C] ring-2 ring-[#E8820C]/40" : "border-[#EADFD0]"}`}
               >
                 <button
                   type="button"
@@ -261,20 +303,21 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   }`}
                 >
                   <img
-                    src={cloudThumb(item.image_url)}
+                    src={cloudThumb(item.image_url, 480, 360)}
                     alt={item.title}
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
-                  <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#5C5148] shadow-sm">
+                  {isSelected && <span className="absolute inset-0 bg-[#EB8517]/20" />}
+                  <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-medium text-[#5C5148] shadow-sm sm:bottom-2.5 sm:left-2.5 sm:px-2.5 sm:py-1 sm:text-[11px]">
                     {categoryLabel(item.category)}
                   </span>
                   {selecting && (
                     <span
-                      className={`absolute left-3 top-3 flex h-6 w-6 items-center justify-center rounded-full border-2 ${
+                      className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-sm ${
                         isSelected
-                          ? "border-[#E8820C] bg-[#E8820C] text-white"
-                          : "border-white bg-black/25 text-transparent"
+                          ? "border-white bg-[#EB8517] text-white"
+                          : "border-white bg-white/50 text-transparent"
                       }`}
                     >
                       <svg
@@ -293,12 +336,12 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   )}
                 </button>
 
-                <div className="flex items-start justify-between gap-2 p-3.5">
+                <div className="flex items-start justify-between gap-1 p-2.5 sm:gap-2 sm:p-3.5">
                   <div className="min-w-0">
-                    <h3 className="line-clamp-2 text-sm font-semibold leading-snug" title={item.title}>
+                    <h3 className="line-clamp-2 text-xs font-semibold leading-snug sm:text-sm" title={item.title}>
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-xs tabular-nums text-[#A89B8D]">{item.date}</p>
+                    <p className="mt-1 text-[11px] tabular-nums text-[#A89B8D] sm:text-xs">{item.date}</p>
                   </div>
                   {!selecting && <DeleteButton id={item.id} title={item.title} />}
                 </div>
@@ -308,26 +351,75 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
         </div>
       )}
 
+      {totalPages > 1 && (
+        <nav aria-label="Halaman galeri" className="mt-8 flex flex-col items-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="rounded-md border border-[#E2D4C1] bg-white px-3 py-2 text-xs font-medium text-[#5C5148] hover:border-[#E8820C]/60 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Sebelumnya
+            </button>
+
+            {pageList(currentPage, totalPages).map((p, i) =>
+              p === "gap" ? (
+                <span key={`gap-${i}`} className="px-1 text-xs text-[#A89B8D]">
+                  ...
+                </span>
+              ) : (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => goToPage(p)}
+                  aria-current={p === currentPage ? "page" : undefined}
+                  className={`h-9 min-w-9 rounded-md border px-2 text-xs font-semibold tabular-nums ${
+                    p === currentPage
+                      ? "border-[#E8820C] bg-[#E8820C] text-white"
+                      : "border-[#E2D4C1] bg-white text-[#5C5148] hover:border-[#E8820C]/60"
+                  }`}
+                >
+                  {p}
+                </button>
+              )
+            )}
+
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="rounded-md border border-[#E2D4C1] bg-white px-3 py-2 text-xs font-medium text-[#5C5148] hover:border-[#E8820C]/60 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Berikutnya
+            </button>
+          </div>
+          <p className="text-xs tabular-nums text-[#7A6F65]">
+            Menampilkan {startIndex + 1} sampai {startIndex + visible.length} dari {filtered.length} foto
+          </p>
+        </nav>
+      )}
+
       {preview && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={preview.title}
           onClick={() => setPreview(null)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#1F1A17]/90 p-4"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FDF0DF]/95 p-4 backdrop-blur-sm"
         >
           <button
             type="button"
             onClick={() => setPreview(null)}
             aria-label="Tutup pratinjau"
-            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+            className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-[#EBDCC6] bg-white text-[#EB8517] shadow-sm transition-colors hover:bg-[#EB8517] hover:text-white"
           >
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeLinecap="round"
               aria-hidden="true"
             >
@@ -338,11 +430,11 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
             src={cloudThumb(preview.image_url, 1600, 1200)}
             alt={preview.title}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[78vh] max-w-full rounded-lg object-contain"
+            className="max-h-[78vh] max-w-full rounded-xl border border-[#EBDCC6] bg-white object-contain shadow-[0_24px_50px_-24px_rgba(201,111,6,0.5)]"
           />
-          <div className="mt-4 text-center text-white" onClick={(e) => e.stopPropagation()}>
-            <p className="text-sm font-semibold">{preview.title}</p>
-            <p className="mt-0.5 text-xs text-white/70">
+          <div className="mt-4 text-center" onClick={(e) => e.stopPropagation()}>
+            <p className="text-sm font-semibold text-[#3B332D]">{preview.title}</p>
+            <p className="mt-0.5 text-xs text-[#B25E03]">
               {categoryLabel(preview.category)} · {preview.date}
             </p>
           </div>
