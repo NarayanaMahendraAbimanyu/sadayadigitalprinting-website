@@ -45,7 +45,7 @@ async function BlogContent() {
   }));
 
   return (
-    <div className="mt-10">
+    <div className="mt-8 sm:mt-10">
       <BlogManager posts={posts} />
     </div>
   );
@@ -53,7 +53,7 @@ async function BlogContent() {
 
 export default function BlogPage() {
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-20 pt-8 lg:px-10 lg:pt-12">
+    <div className="mx-auto max-w-6xl overflow-x-clip px-5 pb-20 pt-8 lg:px-10 lg:pt-12">
       <PageHeader
         eyebrow="Blog"
         title="Tips & panduan cetak"
@@ -61,7 +61,7 @@ export default function BlogPage() {
         action={
           <Link
             href="/admin/blog/new"
-            className="inline-flex items-center gap-2 rounded-md bg-[#E8820C] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#C96F06]"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#E8820C] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#C96F06] sm:w-auto"
           >
             <svg
               className="h-4 w-4"
