@@ -3,18 +3,26 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
-import { cloudThumb } from "@/lib/media";
 import DeleteButton from "./DeleteButton";
+import MediaTile from "./MediaTile";
 
 export type GalleryRow = {
   id: number;
   title: string;
   category: string;
   image_url: string;
+  media_type: "image" | "video";
+  orientation: "portrait" | "landscape";
   date: string;
 };
 
 const PAGE_SIZE = 20;
+
+function fullImage(url: string): string {
+  return url.includes("/upload/")
+    ? url.replace("/upload/", "/upload/c_limit,w_1200,h_1600,q_auto,f_auto/")
+    : url;
+}
 
 function pageList(current: number, total: number): (number | "gap")[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
@@ -126,7 +134,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
     setBusy(false);
     setConfirming(false);
     setSelected(new Set());
-    if (failed > 0) setError(`${failed} foto gagal dihapus. Coba lagi.`);
+    if (failed > 0) setError(`${failed} file gagal dihapus. Coba lagi.`);
     else setSelecting(false);
     router.refresh();
   }
@@ -144,7 +152,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
     <section ref={top} className="min-w-0 scroll-mt-20 lg:scroll-mt-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-base font-semibold">
-          Semua foto{" "}
+          Semua foto & video{" "}
           <span className="font-normal tabular-nums text-[#7A6F65]">({filtered.length})</span>
         </h2>
 
@@ -166,7 +174,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
               type="search"
               value={query}
               onChange={(e) => changeQuery(e.target.value)}
-              placeholder="Cari judul foto"
+              placeholder="Cari judul"
               className="w-full rounded-md border border-[#E2D4C1] bg-white py-2 pl-9 pr-3 text-sm outline-none placeholder:text-[#A89B8D] focus:border-[#E8820C] focus:ring-2 focus:ring-[#E8820C]/20"
             />
           </div>
@@ -180,7 +188,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   : "border-[#E2D4C1] bg-white text-[#5C5148] hover:border-[#E8820C]/60"
               }`}
             >
-              {selecting ? "Selesai" : "Pilih foto"}
+              {selecting ? "Selesai" : "Pilih"}
             </button>
           )}
         </div>
@@ -229,7 +237,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
           {confirming ? (
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-white/90">
-                Hapus {selected.size} foto? Tidak bisa dikembalikan.
+                Hapus {selected.size} file? Tidak bisa dikembalikan.
               </span>
               <div className="flex gap-2">
                 <button
@@ -272,16 +280,16 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
       {filtered.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-[#DCCBB4] bg-white/60 px-6 py-16 text-center">
           <p className="text-sm font-medium">
-            {items.length === 0 ? "Galeri masih kosong" : "Tidak ada foto yang cocok"}
+            {items.length === 0 ? "Galeri masih kosong" : "Tidak ada file yang cocok"}
           </p>
           <p className="mt-1 text-sm text-[#7A6F65]">
             {items.length === 0
-              ? "Upload foto pertama lewat panel Tambah foto."
+              ? "Upload foto atau video pertama lewat panel Tambah foto atau video."
               : "Coba ganti kategori atau kata pencarian."}
           </p>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4">
           {visible.map((item) => {
             const isSelected = selected.has(item.id);
             return (
@@ -298,26 +306,22 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                     if (!selecting) setPreview(item);
                   }}
                   aria-label={selecting ? `Pilih ${item.title}` : `Lihat ${item.title}`}
-                  className={`relative block aspect-[4/3] w-full overflow-hidden bg-[#F3EADC] ${
+                  className={`relative block aspect-[3/4] w-full overflow-hidden ${
                     selecting ? "cursor-pointer" : "cursor-zoom-in"
                   }`}
                 >
-                  <img
-                    src={cloudThumb(item.image_url, 480, 360)}
+                  <MediaTile
+                    url={item.image_url}
                     alt={item.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
+                    video={item.media_type === "video"}
                   />
                   {isSelected && <span className="absolute inset-0 bg-[#EB8517]/20" />}
-                  <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-medium text-[#5C5148] shadow-sm sm:bottom-2.5 sm:left-2.5 sm:px-2.5 sm:py-1 sm:text-[11px]">
-                    {categoryLabel(item.category)}
-                  </span>
                   {selecting && (
                     <span
                       className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 shadow-sm ${
                         isSelected
                           ? "border-white bg-[#EB8517] text-white"
-                          : "border-white bg-white/50 text-transparent"
+                          : "border-white bg-white/60 text-transparent"
                       }`}
                     >
                       <svg
@@ -336,12 +340,16 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   )}
                 </button>
 
-                <div className="flex items-start justify-between gap-1 p-2.5 sm:gap-2 sm:p-3.5">
+                <div className="flex flex-1 items-start justify-between gap-1 p-2.5 sm:gap-2 sm:p-3">
                   <div className="min-w-0">
-                    <h3 className="line-clamp-2 text-xs font-semibold leading-snug sm:text-sm" title={item.title}>
+                    <h3 className="line-clamp-2 text-xs font-semibold leading-snug sm:text-[13px]" title={item.title}>
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-[11px] tabular-nums text-[#A89B8D] sm:text-xs">{item.date}</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-[#7A6F65]">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#EB8517]" />
+                      <span className="truncate">{categoryLabel(item.category)}</span>
+                    </p>
+                    <p className="mt-0.5 text-[11px] tabular-nums text-[#A89B8D]">{item.date}</p>
                   </div>
                   {!selecting && <DeleteButton id={item.id} title={item.title} />}
                 </div>
@@ -395,7 +403,7 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
             </button>
           </div>
           <p className="text-xs tabular-nums text-[#7A6F65]">
-            Menampilkan {startIndex + 1} sampai {startIndex + visible.length} dari {filtered.length} foto
+            Menampilkan {startIndex + 1} sampai {startIndex + visible.length} dari {filtered.length} file
           </p>
         </nav>
       )}
@@ -426,12 +434,25 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
               <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
-          <img
-            src={cloudThumb(preview.image_url, 1600, 1200)}
-            alt={preview.title}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[78vh] max-w-full rounded-xl border border-[#EBDCC6] bg-white object-contain shadow-[0_24px_50px_-24px_rgba(201,111,6,0.5)]"
-          />
+
+          {preview.media_type === "video" ? (
+            <video
+              src={preview.image_url}
+              controls
+              autoPlay
+              playsInline
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[80dvh] max-w-full rounded-xl border border-[#EBDCC6] bg-black shadow-[0_24px_50px_-24px_rgba(201,111,6,0.5)]"
+            />
+          ) : (
+            <img
+              src={fullImage(preview.image_url)}
+              alt={preview.title}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[80dvh] max-w-full rounded-xl border border-[#EBDCC6] bg-white object-contain shadow-[0_24px_50px_-24px_rgba(201,111,6,0.5)]"
+            />
+          )}
+
           <div className="mt-4 text-center" onClick={(e) => e.stopPropagation()}>
             <p className="text-sm font-semibold text-[#3B332D]">{preview.title}</p>
             <p className="mt-0.5 text-xs text-[#B25E03]">

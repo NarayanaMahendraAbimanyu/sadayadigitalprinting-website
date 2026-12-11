@@ -13,6 +13,8 @@ type DbRow = {
   title: string;
   category: string;
   image_url: string;
+  media_type: string;
+  orientation: string;
   created_at: string | Date;
 };
 
@@ -27,7 +29,7 @@ async function GalleryContent() {
   if (!(await isAdmin())) redirect("/admin/login");
 
   const rows = (await sql`
-    SELECT id, title, category, image_url, created_at
+    SELECT id, title, category, image_url, media_type, orientation, created_at
     FROM gallery
     ORDER BY created_at DESC
   `) as unknown as DbRow[];
@@ -37,6 +39,8 @@ async function GalleryContent() {
     title: r.title,
     category: r.category,
     image_url: r.image_url,
+    media_type: r.media_type === "video" ? "video" : "image",
+    orientation: r.orientation === "landscape" ? "landscape" : "portrait",
     date: dateFormat.format(new Date(r.created_at)),
   }));
 

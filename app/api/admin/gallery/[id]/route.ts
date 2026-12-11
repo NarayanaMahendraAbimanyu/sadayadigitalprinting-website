@@ -18,12 +18,17 @@ export async function DELETE(
       return NextResponse.json({ error: "ID tidak valid" }, { status: 400 });
     }
 
-    const rows = await sql`SELECT public_id FROM gallery WHERE id = ${numericId}`;
+    const rows = await sql`
+      SELECT public_id, media_type FROM gallery WHERE id = ${numericId}
+    `;
     if (rows.length === 0) {
-      return NextResponse.json({ error: "Foto tidak ditemukan" }, { status: 404 });
+      return NextResponse.json({ error: "File tidak ditemukan" }, { status: 404 });
     }
 
-    await cloudinary.uploader.destroy(rows[0].public_id as string);
+    const resourceType = rows[0].media_type === "video" ? "video" : "image";
+    await cloudinary.uploader.destroy(rows[0].public_id as string, {
+      resource_type: resourceType,
+    });
     await sql`DELETE FROM gallery WHERE id = ${numericId}`;
 
     return NextResponse.json({ ok: true });
