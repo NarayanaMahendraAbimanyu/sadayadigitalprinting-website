@@ -1,20 +1,17 @@
 import { Suspense } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { cloudThumb } from "@/lib/media";
+import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import ReadingProgress from "@/components/site/ReadingProgress";
 import CopyLinkPill from "@/components/site/CopyLinkPill";
-
-const WA = process.env.NEXT_PUBLIC_WA_NUMBER;
-const PRODUCT_HREF = WA
-  ? `https://wa.me/${WA}?text=${encodeURIComponent(
-      "Halo Sadaya, saya baca artikel di website dan ingin tahu produk cetaknya."
-    )}`
-  : "/layanan";
+import PillButton from "@/components/site/PillButton";
+import orangeLogoSadaya from "@/public/img/orangeLogoSadaya.png";
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
@@ -23,39 +20,79 @@ const dateFormat = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
-// Paragraf dipisah baris kosong, baris berawalan "## " menjadi judul bagian
-function renderContent(content: string): ReactNode[] {
-  return content
+const shortDate = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Jakarta",
+});
+
+type Block =
+  | { kind: "h"; id: string; text: string; n: number }
+  | { kind: "p"; text: string; lede: boolean };
+
+type Heading = Extract<Block, { kind: "h" }>;
+
+type Related = {
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  thumbnail_url: string | null;
+  created_at: string | Date;
+};
+
+function parseContent(content: string): Block[] {
+  const blocks: Block[] = [];
+  let n = 0;
+  let first = true;
+
+  content
     .replace(/\r\n/g, "\n")
     .split(/\n{2,}/)
     .map((b) => b.trim())
     .filter(Boolean)
-    .map((block, i) => {
-      const lines = block.split("\n");
+    .forEach((raw) => {
+      const lines = raw.split("\n");
       if (lines[0].startsWith("## ")) {
+        n += 1;
+        blocks.push({ kind: "h", id: `bagian-${n}`, text: lines[0].slice(3).trim(), n });
         const rest = lines.slice(1).join("\n").trim();
-        return (
-          <div key={i} className="reveal-item">
-            <h2 className="mt-10 break-words text-xl font-semibold leading-snug tracking-tight sm:mt-12 sm:text-[22px]">
-              {lines[0].slice(3).trim()}
-            </h2>
-            {rest && (
-              <p className="mt-4 whitespace-pre-line break-words text-base leading-[1.8] text-[#3B332D] sm:text-[17px] sm:leading-[1.85]">
-                {rest}
-              </p>
-            )}
-          </div>
-        );
+        if (rest) blocks.push({ kind: "p", text: rest, lede: false });
+      } else {
+        blocks.push({ kind: "p", text: raw, lede: first });
       }
-      return (
-        <p
-          key={i}
-          className="reveal-item mt-5 whitespace-pre-line break-words text-base leading-[1.8] text-[#3B332D] sm:text-[17px] sm:leading-[1.85]"
-        >
-          {block}
-        </p>
-      );
+      first = false;
     });
+
+  return blocks;
+}
+
+function renderBlocks(blocks: Block[]): ReactNode[] {
+  return blocks.map((block, i) => {
+    if (block.kind === "h") {
+      return (
+        <h2
+          key={i}
+          id={block.id}
+          className="reveal-item mt-12 scroll-mt-28 break-words text-xl font-semibold leading-snug tracking-tight text-[#3B2A14] sm:mt-14 sm:text-[26px]"
+        >
+          {block.text}
+        </h2>
+      );
+    }
+    return (
+      <p
+        key={i}
+        className={`reveal-item whitespace-pre-line break-words ${
+          block.lede
+            ? "mt-0 text-lg leading-[1.75] text-[#3B2A14] sm:text-[20px] sm:leading-[1.8]"
+            : "mt-5 text-base leading-[1.85] text-[#4A3F36] sm:text-[17px] sm:leading-[1.9]"
+        }`}
+      >
+        {block.text}
+      </p>
+    );
+  });
 }
 
 function ClockIcon() {
@@ -76,7 +113,41 @@ function ClockIcon() {
   );
 }
 
-// Bar kecil khusus admin. Hanya dirender di server kalau cookie login admin ada.
+function CalendarIcon() {
+  return (
+    <svg
+      className="h-4 w-4"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </svg>
+  );
+}
+
+function ArrowIcon({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
 function AdminBar({ postId, published }: { postId: number; published: boolean }) {
   return (
     <div className="border-b border-[#F1DFC4] bg-[#FDF3E4]">
@@ -84,7 +155,7 @@ function AdminBar({ postId, published }: { postId: number; published: boolean })
         <div className="flex min-w-0 items-center gap-2.5">
           <Link
             href="/admin/blog"
-            className="group flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#8A4A04] transition-colors hover:text-[#1F1A17]"
+            className="group flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-[#8A4A04] transition-colors hover:text-[#EB8517]"
           >
             <svg
               className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
@@ -105,14 +176,12 @@ function AdminBar({ postId, published }: { postId: number; published: boolean })
 
           <span
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-              published
-                ? "bg-[#E3F3E7] text-[#1E6B34]"
-                : "bg-[#EDE3D3] text-[#6B6158]"
+              published ? "bg-[#E3F3E7] text-[#1E6B34]" : "bg-[#F1E3CB] text-[#8A4A04]"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                published ? "bg-[#2E9A4F]" : "bg-[#A89B8D]"
+                published ? "bg-[#2E9A4F]" : "bg-[#C9B79F]"
               }`}
             />
             {published ? "Terbit" : "Draf"}
@@ -127,7 +196,7 @@ function AdminBar({ postId, published }: { postId: number; published: boolean })
 
         <Link
           href={`/admin/blog/${postId}`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#1F1A17] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#E8820C]"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#EB8517] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#C96F06]"
         >
           <svg
             className="h-3.5 w-3.5"
@@ -148,21 +217,105 @@ function AdminBar({ postId, published }: { postId: number; published: boolean })
   );
 }
 
+function ConsultCard({ title }: { title: string }) {
+  return (
+    <div className="reveal-item overflow-hidden rounded-2xl border border-[#F3DFC2] bg-[#FDF0DF] p-5 sm:p-6">
+      <p className="text-2xl font-semibold leading-snug tracking-tight text-[#3B2A14]">
+        Siap <span className="text-[#EB8517]">mencetak?</span>
+      </p>
+      <p className="mt-2 text-[13px] leading-relaxed text-[#6B6158]">
+        Pesan lewat WhatsApp dan kami akan bantu pilihkan ukuran dan bahan yang pas.
+      </p>
+
+      <PillButton
+        href={waHref(`Halo Sadaya, saya baca artikel "${title}" dan ingin konsultasi kebutuhan cetak.`)}
+        external={hasWhatsApp}
+        className="mt-5"
+      >
+        Konsultasi
+      </PillButton>
+
+      <p className="mt-4 text-xs text-[#7A6F65]">Buka Senin - Sabtu, 09.00 - 02.00 WIB</p>
+    </div>
+  );
+}
+
+function RelatedCard({ post }: { post: Related }) {
+  return (
+    <Link
+      href={`/blog/${post.slug}`}
+      className="reveal-item group flex flex-col overflow-hidden rounded-2xl border border-[#EADFD0] bg-white transition-colors hover:border-[#EB8517]/60"
+    >
+      <div className="aspect-[16/10] overflow-hidden bg-[#F3EADC]">
+        {post.thumbnail_url ? (
+          <img
+            src={cloudThumb(post.thumbnail_url, 640, 400)}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <span className="flex h-full w-full items-center justify-center text-[#C9B79F]">
+            <svg
+              className="h-8 w-8"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 4h10l4 4v12H5z" />
+              <path d="M14 4v5h5M8 13h8M8 17h5" />
+            </svg>
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-4">
+        <p className="text-[11px] tabular-nums text-[#A89B8D]">
+          {shortDate.format(new Date(post.created_at))}
+        </p>
+        <h3 className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-[#3B2A14] transition-colors group-hover:text-[#B25E03]">
+          {post.title}
+        </h3>
+        {post.excerpt && (
+          <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-[#7A6F65]">
+            {post.excerpt}
+          </p>
+        )}
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-xs font-semibold text-[#EB8517]">
+          Baca artikel
+          <ArrowIcon className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
 async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  const rows = await sql`
-    SELECT id, title, excerpt, content, thumbnail_url, published, created_at
-    FROM blog_posts
-    WHERE slug = ${slug}
-  `;
+  const [rows, relatedRows] = await Promise.all([
+    sql`
+      SELECT id, title, excerpt, content, thumbnail_url, published, created_at
+      FROM blog_posts
+      WHERE slug = ${slug}
+    `,
+    sql`
+      SELECT title, slug, excerpt, thumbnail_url, created_at
+      FROM blog_posts
+      WHERE published = true AND slug <> ${slug}
+      ORDER BY created_at DESC
+      LIMIT 3
+    `,
+  ]);
   if (rows.length === 0) notFound();
 
   const post = rows[0];
   const admin = await isAdmin();
   const published = Boolean(post.published);
 
-  // Draf hanya boleh dilihat admin
   if (!published && !admin) notFound();
 
   const title = String(post.title);
@@ -170,6 +323,9 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const thumb = (post.thumbnail_url as string | null) ?? null;
   const words = content.trim().split(/\s+/).length;
   const minutes = Math.max(1, Math.ceil(words / 200));
+  const blocks = parseContent(content);
+  const headings = blocks.filter((b): b is Heading => b.kind === "h");
+  const related = relatedRows as unknown as Related[];
 
   return (
     <>
@@ -178,65 +334,83 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
 
       {admin && <AdminBar postId={Number(post.id)} published={published} />}
 
-      <ArticleMotion className="mx-auto max-w-6xl px-5 pb-36 pt-8 sm:pt-14">
-        <Link
-          href="/blog"
-          className="reveal-item inline-flex items-center gap-1.5 text-sm font-medium text-[#B25E03] hover:underline"
+      <ArticleMotion className="mx-auto max-w-6xl px-5 pb-36 pt-8 sm:pt-12">
+        <nav
+          aria-label="Jejak halaman"
+          className="reveal-item flex items-center gap-2 text-[13px] text-[#8C7B66]"
         >
-          ← Kembali ke Blog
-        </Link>
+          <Link
+            href="/blog"
+            className="group flex items-center justify-center gap-1 font-medium text-[#B25E03] hover:underline"
+          >
+            <svg
+              className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+            Blog
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="truncate">{title}</span>
+        </nav>
 
-        <header className="mt-5 max-w-3xl sm:mt-6">
-          <h1 className="reveal-item break-words text-[28px] font-semibold leading-[1.2] tracking-tight sm:text-4xl lg:text-[52px]">
+        <header className="mt-6 max-w-3xl sm:mt-8">
+          <h1 className="reveal-item break-words text-[30px] font-semibold leading-[1.15] tracking-tight text-[#3B2A14] sm:text-5xl lg:text-[54px]">
             {title}
           </h1>
           {post.excerpt ? (
-            <p className="reveal-item mt-3 break-words text-base leading-relaxed text-[#6B6158] sm:mt-4 sm:text-lg">
+            <p className="reveal-item mt-4 break-words text-base leading-relaxed text-[#6B6158] sm:mt-5 sm:text-xl">
               {String(post.excerpt)}
             </p>
           ) : null}
-          <p className="reveal-item mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[16px] text-[#7A6F65] sm:mt-5 sm:gap-x-4">
-            <span className="inline-flex items-center gap-1.5">
-              <ClockIcon />
-              {dateFormat.format(new Date(post.created_at as string))}
-            </span>
-            <span className="h-1 w-1 rounded-full bg-[#CDBFAE]" />
-            <span>{minutes} menit baca</span>
-          </p>
+
+          <div className="reveal-item mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-7">
+            <Image
+              src={orangeLogoSadaya}
+              alt="Sadaya Digital Printing & Advertising"
+              className="h-10 w-auto"
+            />
+            <span className="hidden h-6 w-px bg-[#EADFD0] sm:block" />
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#7A6F65]">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarIcon />
+                {dateFormat.format(new Date(post.created_at as string))}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ClockIcon />
+                {minutes} menit baca
+              </span>
+            </p>
+          </div>
         </header>
 
         {thumb && (
-          <div className="reveal-item mt-6 aspect-[16/10] overflow-hidden rounded-xl bg-[#EDE6DA] sm:mt-8 sm:aspect-[16/9] sm:rounded-2xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={cloudThumb(thumb, 1400, 788)}
-              alt={title}
-              className="h-full w-full object-cover"
-            />
-          </div>
+          <figure className="reveal-item mt-8 overflow-hidden rounded-2xl border border-[#EADFD0] bg-[#F3EADC] sm:mt-10 sm:rounded-3xl">
+            <div className="aspect-[16/10] sm:aspect-[16/9]">
+              <img
+                src={cloudThumb(thumb, 1400, 788)}
+                alt={title}
+                className="h-full w-full object-cover"
+              />
+            </div>
+          </figure>
         )}
 
-        <div className="mt-2 grid gap-10 sm:mt-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
-          <div className="min-w-0 max-w-[680px]">{renderContent(content)}</div>
-
-          <aside className="lg:self-start">
-            <div className="reveal-item rounded-xl bg-[#E8820C] p-5 text-white sm:p-6 lg:sticky lg:top-24">
-              <p className="text-lg font-semibold leading-snug sm:text-xl">
-                Siap mencetak?
-              </p>
-              <p className="mt-2 text-[13px] leading-relaxed text-white/85">
-                Pesan lewat WhatsApp dan kami akan bantu pilihkan ukuran dan bahan yang pas.
-              </p>
-              <a
-                href={PRODUCT_HREF}
-                target={WA ? "_blank" : undefined}
-                rel={WA ? "noopener noreferrer" : undefined}
-                className="mt-5 flex w-full items-center justify-between gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-[#B25E03] transition-colors hover:bg-[#FDF0DF] sm:inline-flex sm:w-auto sm:justify-start sm:pl-4"
-              >
-                Lihat produk
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E8820C] text-white">
+        <div className="mt-10 grid gap-10 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-14">
+          <div className="min-w-0 max-w-[680px]">
+            {headings.length > 1 && (
+              <details className="reveal-item group mb-8 rounded-2xl border border-[#EADFD0] bg-[#FDF8F0] lg:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-sm font-semibold text-[#3B2A14] [&::-webkit-details-marker]:hidden">
+                  Di artikel ini
                   <svg
-                    className="h-3.5 w-3.5"
+                    className="h-4 w-4 text-[#EB8517] transition-transform duration-300 group-open:rotate-180"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -245,13 +419,61 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
                     strokeLinejoin="round"
                     aria-hidden="true"
                   >
-                    <path d="M5 12h14M13 6l6 6-6 6" />
+                    <path d="m6 9 6 6 6-6" />
                   </svg>
-                </span>
-              </a>
+                </summary>
+              </details>
+            )}
+
+            {renderBlocks(blocks)}
+
+            <div className="reveal-item mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#EADFD0] pt-6">
+              <Link
+                href="/blog"
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-[#B25E03] hover:underline"
+              >
+                <ArrowIcon className="h-4 w-4 rotate-180 transition-transform duration-300 group-hover:-translate-x-1" />
+                Semua artikel
+              </Link>
+              <p className="text-xs text-[#A89B8D]">
+                {minutes} menit baca · {words} kata
+              </p>
+            </div>
+          </div>
+
+          <aside className="lg:self-start">
+            <div className="space-y-5 lg:sticky lg:top-24">
+              <ConsultCard title={title} />
             </div>
           </aside>
         </div>
+
+        {related.length > 0 && (
+          <section className="mt-20 border-t border-[#EADFD0] pt-12 sm:mt-24">
+            <div className="reveal-item flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#B25E03]">
+                  Lanjut membaca
+                </p>
+                <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#3B2A14] sm:text-3xl">
+                  Baca <span className="text-[#EB8517]">juga</span>
+                </h2>
+              </div>
+              <Link
+                href="/blog"
+                className="hidden shrink-0 text-sm font-semibold text-[#B25E03] hover:underline sm:inline"
+              >
+                Lihat semua
+              </Link>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r) => (
+                <RelatedCard key={r.slug} post={r} />
+              ))}
+            </div>
+          </section>
+        )}
       </ArticleMotion>
 
       <CopyLinkPill />
@@ -268,9 +490,10 @@ export default function BlogDetailPage({
     <Suspense
       fallback={
         <div className="mx-auto max-w-6xl animate-pulse px-5 pt-14">
-          <div className="h-10 w-2/3 rounded bg-[#F1E6D6]" />
+          <div className="h-4 w-40 rounded bg-[#F1E6D6]" />
+          <div className="mt-6 h-12 w-2/3 rounded bg-[#F1E6D6]" />
           <div className="mt-4 h-5 w-1/3 rounded bg-[#F1E6D6]" />
-          <div className="mt-8 aspect-[16/10] rounded-xl bg-[#F1E6D6] sm:aspect-[16/9]" />
+          <div className="mt-8 aspect-[16/10] rounded-2xl bg-[#F1E6D6] sm:aspect-[16/9]" />
         </div>
       }
     >
