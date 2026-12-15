@@ -289,7 +289,7 @@ export default function Navbar() {
                             <Link
                               href={`/layanan#${activeCat}`}
                               onClick={() => setMenuOpen(false)}
-                              className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-[#EB8517] hover:underline"
+                              className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-medium text-[#EB8517] hover:underline"
                             >
                               Lihat semua {activeLabel}
                               <svg

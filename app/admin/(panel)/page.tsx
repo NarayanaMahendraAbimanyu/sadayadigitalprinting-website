@@ -182,16 +182,16 @@ async function OverviewContent() {
             Belum ada artikel.
           </p>
         ) : (
-          <ul className="mt-4 divide-y divide-[#F1E6D6] overflow-hidden rounded-xl border border-[#EADFD0] bg-[#E8820C]">
+          <ul className="mt-4 divide-y divide-[#F1E6D6] overflow-hidden rounded-xl border border-[#EADFD0] bg-[#ffffff]">
             {postRows.map((p) => (
               <li key={p.id} className="reveal-item">
                 <Link
                   href={`/blog/${p.slug}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#c7781e]"
+                  className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#ffeed8]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-white">{p.title}</p>
-                    <p className="mt-0.5 text-[11px] tabular-nums text-white">
+                    <p className="truncate text-sm font-semibold">{p.title}</p>
+                    <p className="mt-0.5 text-[11px] tabular-nums">
                       {dateFormat.format(new Date(p.created_at))}
                     </p>
                   </div>

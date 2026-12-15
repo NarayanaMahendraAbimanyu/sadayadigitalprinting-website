@@ -96,7 +96,7 @@ function FeaturedCard({ post }: { post: BlogCardData }) {
       </div>
 
       <div className="flex flex-col justify-center p-5 sm:p-8 lg:p-10">
-        <h2 className="line-clamp-3 break-words text-xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-2xl lg:text-[30px]">
+        <h2 className="line-clamp-3 break-words text-xl font-semibold leading-tight tracking-tight text-[#1e1e1e] group-hover:text-[#EB8517] duration-300 sm:text-2xl lg:text-[30px]">
           {post.title}
         </h2>
         {post.excerpt && (
@@ -107,7 +107,7 @@ function FeaturedCard({ post }: { post: BlogCardData }) {
         <div className="mt-5">
           <Meta date={post.date} minutes={post.minutes} />
         </div>
-        <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#EB8517]">
+        <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#EB8517] group-hover:underline">
           Baca artikel
           <Arrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
         </span>
@@ -137,7 +137,7 @@ function PostCard({ post }: { post: BlogCardData }) {
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <Meta date={post.date} minutes={post.minutes} />
-        <h3 className="mt-2 line-clamp-2 break-words text-base font-semibold leading-snug text-[#3B2A14] transition-colors group-hover:text-[#B25E03] sm:text-[17px]">
+        <h3 className="mt-2 line-clamp-2 break-words text-base font-semibold leading-snug text-[#1e1e1e] transition-colors group-hover:text-[#EB8517] sm:text-[17px]">
           {post.title}
         </h3>
         {post.excerpt && (
@@ -145,7 +145,7 @@ function PostCard({ post }: { post: BlogCardData }) {
             {post.excerpt}
           </p>
         )}
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-[#EB8517]">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-semibold text-[#EB8517] group-hover:underline">
           Baca artikel
           <Arrow className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
         </span>

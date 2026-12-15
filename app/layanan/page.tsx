@@ -10,7 +10,7 @@ export const metadata = {
     "Banner, stiker, cetak kertas, media cetak lain, hingga signage dan akrilik. Semua kebutuhan digital printing dan advertising ada di Sadaya.",
 };
 
-const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#1F1A17"];
+const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
 
 function CropMark({ className }: { className: string }) {
   return (
