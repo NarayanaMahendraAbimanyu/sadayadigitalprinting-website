@@ -9,7 +9,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     value: "banner",
     label: "Banner & Display",
-    short: "Banner",
+    short: "Banner & Display",
     items: ["Banner / Spanduk", "X Banner", "Roll Up Banner", "Backwall 3x3 & 3x4"],
   },
   {
@@ -21,19 +21,19 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {
     value: "cetak-kertas",
     label: "Cetak Kertas",
-    short: "Cetak",
+    short: "Cetak Kertas",
     items: ["Art Paper", "Kartu Nama"],
   },
   {
     value: "media-lain",
     label: "Media Cetak Lain",
-    short: "Media Lain",
+    short: "Media Cetak Lain",
     items: ["Canvas", "Backlite", "UV Roll", "Vinyl A3+"],
   },
   {
     value: "signage",
     label: "Signage & Akrilik",
-    short: "Signage",
+    short: "Signage & Akrilik",
     items: ["Neon Box", "Letter Timbul", "Cutting Acrylic"],
   },
 ];
