@@ -41,65 +41,79 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <ul className="divide-y divide-[#EADFD0] overflow-hidden rounded-2xl border border-[#EADFD0] bg-white">
-        {FAQS.map((item, i) => {
-          const isOpen = open === i;
-          return (
-            <li key={item.q}>
-              <h3>
-                <button
-                  type="button"
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  aria-controls={`faq-${i}`}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#FDF8F0] sm:px-6 sm:py-5"
-                >
-                  <span
-                    className={`text-sm font-normal sm:text-base ${
-                      isOpen ? "text-[#B25E03]" : "text-[#212121]"
-                    }`}
-                  >
-                    {item.q}
-                  </span>
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-                      isOpen ? "bg-[#EB8517] text-white" : "bg-[#FDF0DF] text-[#EB8517]"
-                    }`}
-                  >
-                    <svg
-                      className={`h-3.5 w-3.5 transition-transform duration-300 ${
-                        isOpen ? "rotate-45" : ""
-                      }`}
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.6"
-                      strokeLinecap="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </span>
-                </button>
-              </h3>
-              <div
-                id={`faq-${i}`}
-                role="region"
-                className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                  isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                }`}
+    <ul className="space-y-3">
+      {FAQS.map((item, i) => {
+        const isOpen = open === i;
+        return (
+          <li
+            key={item.q}
+            className={`relative overflow-hidden rounded-2xl border transition-colors duration-300 ${
+              isOpen ? "border-[#F3DFC2] bg-[#FDF0DF]" : "border-[#EADFD0] bg-white hover:border-[#EB8517]/50"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-y-0 left-0 w-1 bg-[#EB8517] transition-opacity duration-300 ${
+                isOpen ? "opacity-100" : "opacity-0"
+              }`}
+            />
+            <h3>
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? null : i)}
+                aria-expanded={isOpen}
+                aria-controls={`faq-${i}`}
+                className="flex w-full items-center gap-3 px-4 py-4 text-left sm:gap-4 sm:px-5 sm:py-5"
               >
-                <div className="overflow-hidden">
-                  <p className="px-5 pb-3 text-sm mt-3 leading-relaxed text-[#6B6158] sm:px-6">
-                    {item.a}
-                  </p>
-                </div>
+                <span
+                  className={`w-6 shrink-0 text-[11px] font-semibold tabular-nums sm:w-7 sm:text-xs ${
+                    isOpen ? "text-[#EB8517]" : "text-[#C9B79F]"
+                  }`}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className={`min-w-0 flex-1 text-sm font-semibold leading-snug sm:text-base ${
+                    isOpen ? "text-[#8A4A04]" : "text-[#3B2A14]"
+                  }`}
+                >
+                  {item.q}
+                </span>
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                    isOpen ? "bg-[#EB8517] text-white" : "bg-[#FDF0DF] text-[#EB8517]"
+                  }`}
+                >
+                  <svg
+                    className={`h-3.5 w-3.5 transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div
+              id={`faq-${i}`}
+              role="region"
+              className={`grid transition-[grid-template-rows] duration-300 ease-out ${
+                isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <p className="pb-5 pl-[2.75rem] pr-5 text-sm leading-relaxed text-[#6B6158] sm:pl-[3.5rem] sm:pr-16">
+                  {item.a}
+                </p>
               </div>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

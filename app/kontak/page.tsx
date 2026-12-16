@@ -1,8 +1,10 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import ContactForm from "@/components/site/ContactForm";
 import Faq from "@/components/site/Faq";
 import PillButton from "@/components/site/PillButton";
+import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 
 export const metadata = {
@@ -17,9 +19,8 @@ const MAPS_EMBED = `https://www.google.com/maps?q=${MAPS_QUERY}&output=embed`;
 const MAPS_OPEN = `https://www.google.com/maps/search/?api=1&query=${MAPS_QUERY}`;
 const MAPS_ROUTE = `https://www.google.com/maps/dir/?api=1&destination=${MAPS_QUERY}`;
 const PHONE_LABEL = "+62 821-3132-2286";
-const PHONE_HREF = "tel:+6282131322286";
-const INSTAGRAM = "https://www.instagram.com/";
-const TIKTOK = "https://www.tiktok.com/";
+const INSTAGRAM = "https://www.instagram.com/sadayaprinting";
+const TIKTOK = "https://www.tiktok.com/@sadayaprinting";
 
 const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
 
@@ -32,7 +33,7 @@ function CropMark({ className }: { className: string }) {
   );
 }
 
-function Svg({ children }: { children: React.ReactNode }) {
+function Svg({ children }: { children: ReactNode }) {
   return (
     <svg
       className="h-[18px] w-[18px]"
@@ -54,36 +55,38 @@ function InfoCard({
   children,
 }: {
   title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
+  icon: ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <div className="reveal-item rounded-2xl bg-white p-2">
+    <div className="reveal-item rounded-2xl p-5">
       <div className="flex items-center gap-3">
         <h3 className="text-xl font-semibold text-[#222222]">{title}</h3>
       </div>
-      <div className="mt-2 text-md leading-relaxed text-[#353535]">{children}</div>
+      <div className="mt-2 text-sm leading-relaxed text-[#454545]">{children}</div>
     </div>
   );
 }
 
-function MapAction({
+function MapButton({
   href,
-  label,
   children,
+  primary = false,
 }: {
   href: string;
-  label: string;
-  children: React.ReactNode;
+  children: ReactNode;
+  primary?: boolean;
 }) {
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={label}
-      title={label}
-      className="flex h-11 w-11 items-center justify-center rounded-full bg-[#EB8517] text-white shadow-[0_10px_20px_-10px_rgba(201,111,6,0.8)] transition-colors hover:bg-[#D9780F]"
+      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors max-sm:flex-1 ${
+        primary
+          ? "bg-[#EB8517] text-white hover:bg-[#D9780F]"
+          : "border border-[#EBDCC6] bg-white text-[#B25E03] hover:border-[#EB8517]"
+      }`}
     >
       {children}
     </a>
@@ -91,6 +94,8 @@ function MapAction({
 }
 
 export default function KontakPage() {
+  const chatHref = waHref("Halo Sadaya, saya ingin bertanya.");
+
   return (
     <main>
       <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
@@ -116,7 +121,6 @@ export default function KontakPage() {
             dengan penawaran yang cepat dan jelas.
           </p>
         </ArticleMotion>
-
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-5 sm:pt-16">
@@ -127,12 +131,8 @@ export default function KontakPage() {
                 <span className="text-[#EB8517]">Kami</span> selalu siap bantu kamu dan menjawab
                 pertanyaanmu seputar kebutuhan cetakmu.
               </h2>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <PillButton
-                  href={waHref("Halo Sadaya, saya ingin bertanya.")}
-                  external={hasWhatsApp}
-                  size="sm"
-                >
+              <div className="mt-6">
+                <PillButton href={chatHref} external={hasWhatsApp} size="sm">
                   Chat WhatsApp
                 </PillButton>
               </div>
@@ -164,17 +164,16 @@ export default function KontakPage() {
                 <p>{ADDRESS}</p>
               </InfoCard>
 
-              <InfoCard
-                title="Penghubung"
-                icon={
-                  <Svg>
-                    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-                  </Svg>
-                }
-              >
-                <a href={PHONE_HREF} className="font-medium text-[#3B2A14] hover:text-[#EB8517]">
+              <InfoCard title="Penghubung" icon={<WhatsAppIcon />}>
+                <a
+                  href={chatHref}
+                  target={hasWhatsApp ? "_blank" : undefined}
+                  rel={hasWhatsApp ? "noopener noreferrer" : undefined}
+                  className="inline-flex items-center gap-2 font-medium text-[#3B2A14] transition-colors hover:text-[#EB8517]"
+                >
                   {PHONE_LABEL}
                 </a>
+                <p className="mt-1 text-xs text-[#8C7B66]">Klik untuk chat via WhatsApp</p>
               </InfoCard>
 
               <InfoCard
@@ -183,26 +182,27 @@ export default function KontakPage() {
                   <Svg>
                     <circle cx="12" cy="12" r="3.5" />
                     <rect x="3" y="3" width="18" height="18" rx="5" />
-                    <circle cx="17.5" cy="6.5" r="0.6" />
                   </Svg>
                 }
               >
-                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                <div className="flex flex-col gap-2">
                   <a
                     href={INSTAGRAM}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-[#3B2A14] hover:text-[#EB8517]"
+                    className="inline-flex items-center gap-2 font-medium text-[#3B2A14] transition-colors hover:text-[#EB8517]"
                   >
-                    Instagram
+                    <InstagramIcon />
+                    @sadayaprinting
                   </a>
                   <a
                     href={TIKTOK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-[#3B2A14] hover:text-[#EB8517]"
+                    className="inline-flex items-center gap-2 font-medium text-[#3B2A14] transition-colors hover:text-[#EB8517]"
                   >
-                    TikTok
+                    <TikTokIcon />
+                    @sadayaprinting
                   </a>
                 </div>
               </InfoCard>
@@ -213,7 +213,7 @@ export default function KontakPage() {
 
       <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-5 sm:pt-14">
         <ArticleMotion>
-          <div className="reveal-item relative overflow-hidden rounded-3xl border border-[#EADFD0] bg-[#F3EADC]">
+          <div className="reveal-item overflow-hidden rounded-3xl border border-[#EADFD0] bg-[#F3EADC]">
             <div className="aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]">
               <iframe
                 title="Lokasi Sadaya Digital Printing di Google Maps"
@@ -224,24 +224,25 @@ export default function KontakPage() {
                 allowFullScreen
               />
             </div>
+          </div>
 
-            <div className="absolute right-3 top-3 flex flex-col gap-2.5 sm:right-4 sm:top-4">
-              <MapAction href={MAPS_OPEN} label="Buka di Google Maps">
-                <Svg>
-                  <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
-                </Svg>
-              </MapAction>
-              <MapAction href={MAPS_ROUTE} label="Lihat rute">
-                <Svg>
-                  <path d="M3 11 21 3l-8 18-2-8z" />
-                </Svg>
-              </MapAction>
-              <MapAction href={PHONE_HREF} label="Telepon kami">
-                <Svg>
-                  <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
-                </Svg>
-              </MapAction>
-            </div>
+          <div className="reveal-item mt-4 flex flex-wrap items-center justify-center gap-2.5">
+            <MapButton href={MAPS_OPEN} primary>
+              <Svg>
+                <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+              </Svg>
+              Buka di Maps
+            </MapButton>
+            <MapButton href={MAPS_ROUTE}>
+              <Svg>
+                <path d="M3 11 21 3l-8 18-2-8z" />
+              </Svg>
+              Lihat Rute
+            </MapButton>
+            <MapButton href={chatHref}>
+              <WhatsAppIcon />
+              Chat WhatsApp
+            </MapButton>
           </div>
         </ArticleMotion>
       </section>
@@ -296,14 +297,32 @@ export default function KontakPage() {
 
       <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-5 sm:pt-20">
         <ArticleMotion>
-          <div className="reveal-item text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">FAQ</p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#3B2A14] sm:text-[32px]">
-              Pertanyaan yang <span className="text-[#EB8517]">sering ditanyakan</span>
-            </h2>
-          </div>
-          <div className="reveal-item mt-8">
-            <Faq />
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] lg:gap-14">
+            <div className="reveal-item lg:sticky lg:top-28 lg:self-start">
+              <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
+                <span className="flex items-center gap-1" aria-hidden="true">
+                  {CMYK.map((color) => (
+                    <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
+                  ))}
+                </span>
+                FAQ
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-[38px]">
+                Pertanyaan yang <span className="text-[#EB8517]">sering ditanyakan</span>
+              </h2>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#6B6158]">
+                Belum menemukan jawabannya? Tanyakan langsung, kami balas secepatnya.
+              </p>
+              <div className="mt-6">
+                <PillButton href={chatHref} external={hasWhatsApp} size="sm">
+                  Tanya via WhatsApp
+                </PillButton>
+              </div>
+            </div>
+
+            <div className="reveal-item">
+              <Faq />
+            </div>
           </div>
         </ArticleMotion>
       </section>
