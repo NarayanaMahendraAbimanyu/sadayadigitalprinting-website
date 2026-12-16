@@ -239,10 +239,6 @@ export default function KontakPage() {
               </Svg>
               Lihat Rute
             </MapButton>
-            <MapButton href={chatHref}>
-              <WhatsAppIcon />
-              Chat WhatsApp
-            </MapButton>
           </div>
         </ArticleMotion>
       </section>
