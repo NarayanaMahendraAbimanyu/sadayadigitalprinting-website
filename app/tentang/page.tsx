@@ -210,9 +210,8 @@ export default function TentangPage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
         <ArticleMotion>
           <div className="reveal-item text-center">
-            <Eyebrow>Keunggulan</Eyebrow>
             <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
-              Kenapa <span className="text-[#EB8517]">Sadaya?</span>
+              Kenapa milih <span className="text-[#EB8517]">Sadaya?</span>
             </h2>
           </div>
 
@@ -271,7 +270,6 @@ export default function TentangPage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
         <ArticleMotion>
           <div className="reveal-item text-center">
-            <Eyebrow>Layanan</Eyebrow>
             <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-4xl">
               Kami Melayani Berbagai
               <br />
