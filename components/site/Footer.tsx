@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight, Clock, MapPin } from "lucide-react";
 import whiteLogoSadaya from "@/public/img/whitelogosadaya.png";
 
 const navLinks = [
-  { label: "Tentang Kami", href: "/tentang-kami" },
+  { label: "Tentang Kami", href: "/tentang" },
   { label: "Layanan", href: "/layanan" },
   { label: "Galeri", href: "/galeri" },
   { label: "Kontak", href: "/kontak" },

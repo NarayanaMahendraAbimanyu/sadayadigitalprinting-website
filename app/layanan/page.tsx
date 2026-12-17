@@ -3,6 +3,7 @@ import ServiceCatalog from "@/components/site/ServiceCatalog";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
+import Footer from "@/components/site/Footer";
 
 export const metadata = {
   title: "Layanan Kami | Sadaya Digital Printing",
@@ -82,6 +83,7 @@ export default function LayananPage() {
           </div>
         </ArticleMotion>
       </section>
+      <Footer />
     </main>
   );
 }

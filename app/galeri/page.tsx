@@ -5,6 +5,7 @@ import type { ShowcaseItem } from "@/components/site/GalleryShowcase";
 import PillButton from "@/components/site/PillButton";
 import { sql } from "@/lib/db";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
+import Footer from "@/components/site/Footer";
 
 export const metadata = {
   title: "Hasil Cetak Kami | Sadaya Digital Printing",
@@ -117,6 +118,7 @@ export default function GaleriPage() {
           </div>
         </ArticleMotion>
       </section>
+      <Footer />
     </main>
   );
 }
