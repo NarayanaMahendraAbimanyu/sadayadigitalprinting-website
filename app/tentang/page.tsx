@@ -7,7 +7,6 @@ import PillButton from "@/components/site/PillButton";
 import { SERVICE_CATEGORIES } from "@/lib/services";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import orangeLogoSadaya from "@/public/img/orangeLogoSadaya.png";
-import Footer from "@/components/site/Footer";
 
 export const metadata = {
   title: "Tentang Kami | Sadaya Digital Printing",
@@ -417,7 +416,6 @@ export default function TentangPage() {
           </div>
         </ArticleMotion>
       </section>
-      <Footer />
     </main>
   );
 }

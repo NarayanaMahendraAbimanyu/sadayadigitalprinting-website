@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import Navbar from "@/components/site/Navbar";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
+import Footer from "@/components/site/Footer";
 
 export default function TentangLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function TentangLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <ScrollRefresh />
       {children}
+      <Footer />
     </div>
   );
 }

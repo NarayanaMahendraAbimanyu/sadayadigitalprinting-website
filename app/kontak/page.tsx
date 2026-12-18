@@ -6,7 +6,6 @@ import Faq from "@/components/site/Faq";
 import PillButton from "@/components/site/PillButton";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
-import Footer from "@/components/site/Footer";
 
 export const metadata = {
   title: "Hubungi Kami | Sadaya Digital Printing",
@@ -367,7 +366,6 @@ export default function KontakPage() {
           </div>
         </ArticleMotion>
       </section>
-      <Footer />
     </main>
   );
 }

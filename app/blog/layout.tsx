@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { ReactNode } from "react";
 import { Poppins } from "next/font/google";
 import Navbar from "@/components/site/Navbar";
+import Footer from "@/components/site/Footer";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -18,6 +19,7 @@ export default function BlogLayout({ children }: { children: ReactNode }) {
         <Navbar />
       </Suspense>
       {children}
+      <Footer />
     </div>
   );
 }

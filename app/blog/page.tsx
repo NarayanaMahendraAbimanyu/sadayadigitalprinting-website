@@ -7,7 +7,6 @@ import PillButton from "@/components/site/PillButton";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
 import { sql } from "@/lib/db";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
-import Footer from "@/components/site/Footer";
 
 export const metadata = {
   title: "Tips & Panduan Cetak | Sadaya Digital Printing",
@@ -158,7 +157,6 @@ export default function BlogPage() {
           </div>
         </ArticleMotion>
       </section>
-      <Footer />
     </main>
   );
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
 import PillButton from "@/components/site/PillButton";
+import { serviceSlug } from "@/lib/services";
 
 const WA = process.env.NEXT_PUBLIC_WA_NUMBER;
 const CONSULT_HREF = WA
@@ -278,7 +279,7 @@ export default function Navbar() {
                               {activeServices.map((s) => (
                                 <Link
                                   key={s}
-                                  href={`/layanan#${activeCat}`}
+                                  href={`/layanan/${activeCat}/${serviceSlug(s)}`}
                                   onClick={() => setMenuOpen(false)}
                                   className="rounded-full border border-[#EBDCC6] bg-white px-3.5 py-1.5 text-xs font-medium text-[#3B332D] transition-colors hover:border-[#EB8517] hover:text-[#EB8517]"
                                 >
@@ -464,7 +465,7 @@ export default function Navbar() {
                                         {(SERVICES[c.value] ?? []).map((s) => (
                                           <Link
                                             key={s}
-                                            href={`/layanan#${c.value}`}
+                                            href={`/layanan/${c.value}/${serviceSlug(s)}`}
                                             onClick={closeMobile}
                                             className="rounded-full border border-[#EBDCC6] bg-white px-3 py-1.5 text-sm font-medium text-[#3B332D] hover:border-[#EB8517] hover:text-[#EB8517]"
                                           >

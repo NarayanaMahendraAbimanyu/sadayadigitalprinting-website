@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Poppins } from "next/font/google";
 import Navbar from "@/components/site/Navbar";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
+import Footer from "@/components/site/Footer";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -20,6 +21,7 @@ export default function LayananLayout({ children }: { children: ReactNode }) {
       </Suspense>
       <ScrollRefresh />
       {children}
+      <Footer />
     </div>
   );
 }

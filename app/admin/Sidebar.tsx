@@ -90,11 +90,11 @@ function DesktopBody({ onLogout }: { onLogout: () => void }) {
         <Image
           src={whiteLogoSadaya}
           alt="Logo Sadaya"
-          className="h-auto w-36 object-contain"
+          className="h-auto w-40 object-contain"
           priority
         />
         <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.14em] text-[#FFFFFF]">
-          Panel Admin
+          Dashboard Admin
         </p>
       </div>
 
@@ -102,7 +102,7 @@ function DesktopBody({ onLogout }: { onLogout: () => void }) {
         {GROUPS.map((group) => (
           <div key={group.label} className="mb-5">
             <p
-              className="px-3 pb-2 text-[10px] font-medium uppercase tracking-[0.14em] text-[#FFFFFF]/80"
+              className="px-3 pb-2 text-[12px] font-medium uppercase text-[#FFFFFF]/80"
               data-nav
             >
               {group.label}
