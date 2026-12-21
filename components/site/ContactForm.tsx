@@ -140,9 +140,9 @@ export default function ContactForm() {
         </div>
       </div>
 
-      <button
+            <button
         type="submit"
-        className="group relative mt-6 inline-flex items-center justify-between gap-4 self-start overflow-hidden rounded-full bg-[#EB8517] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white outline-none transition-transform duration-200 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#EB8517] focus-visible:ring-offset-2 max-sm:w-full"
+        className="group relative mt-6 inline-flex items-center gap-4 self-start overflow-hidden rounded-full bg-[#EB8517] py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white outline-none transition-transform duration-200 active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-[#EB8517] focus-visible:ring-offset-2 max-sm:w-full max-sm:justify-between motion-reduce:transition-none"
       >
         <span
           aria-hidden="true"
@@ -156,19 +156,38 @@ export default function ContactForm() {
             </span>
           </span>
         </span>
-        <span className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#EB8517]">
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        <span className="relative z-10 block h-9 w-9 shrink-0">
+          <span
             aria-hidden="true"
-          >
-            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
-          </svg>
+            className="absolute inset-0 rounded-full bg-white/70 motion-safe:animate-ping group-hover:hidden group-focus-visible:hidden"
+            style={{ animationDuration: "2.4s" }}
+          />
+          <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white text-[#EB8517]">
+            <svg
+              className="absolute h-4 w-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-8 group-focus-visible:translate-x-8 motion-reduce:transition-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+            </svg>
+            <svg
+              className="absolute h-4 w-4 -translate-x-8 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-focus-visible:translate-x-0 motion-reduce:transition-none"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+            </svg>
+          </span>
         </span>
       </button>
     </form>
