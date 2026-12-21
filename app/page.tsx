@@ -148,8 +148,8 @@ export default function HomePage() {
       <ScrollRefresh />
 
       <main>
-        <section className="relative overflow-hidden bg-[#FDF0DF]">
-          <ArticleMotion className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-10 sm:px-5 sm:pb-24 sm:pt-14 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+        <section className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#FDF0DF]">
+          <ArticleMotion className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-5 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
             <div>
               <div className="reveal-item">
                 <Eyebrow>Print apapun bisa dan tanpa ribet</Eyebrow>

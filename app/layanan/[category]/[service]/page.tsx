@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ArticleMotion from "@/components/site/ArticleMotion";
@@ -39,6 +40,53 @@ function PlaceholderBox({ className = "" }: { className?: string }) {
         <circle cx="9" cy="9" r="2" />
         <path d="m21 15-5-5L5 21" />
       </svg>
+    </div>
+  );
+}
+
+async function ServiceMedia({ category }: { category: string }) {
+  const rows = (await sql`
+    SELECT id, title, image_url
+    FROM gallery
+    WHERE category = ${category}
+    ORDER BY created_at DESC
+    LIMIT 4
+  `) as unknown as GalleryRow[];
+
+  const main = rows[0] ?? null;
+  const thumbs = rows.slice(1, 4);
+
+  return (
+    <div className="reveal-item">
+      {main ? (
+        <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-[#EADFD0] bg-[#F3EADC]">
+          <img
+            src={cloudThumb(main.image_url, 900, 675)}
+            alt={main.title}
+            className="h-full w-full object-cover"
+          />
+        </div>
+      ) : (
+        <PlaceholderBox className="aspect-[4/3]" />
+      )}
+
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        {thumbs.map((t) => (
+          <div
+            key={t.id}
+            className="aspect-square overflow-hidden rounded-xl border border-[#EADFD0] bg-[#F3EADC]"
+          >
+            <img
+              src={cloudThumb(t.image_url, 200, 200)}
+              alt={t.title}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ))}
+        {Array.from({ length: Math.max(0, 3 - thumbs.length) }).map((_, i) => (
+          <PlaceholderBox key={`thumb-ph-${i}`} className="aspect-square" />
+        ))}
+      </div>
     </div>
   );
 }
@@ -90,22 +138,21 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
           )}
 
           <div className="mt-3 grid grid-cols-3 gap-3">
-            {thumbs.length > 0
-              ? thumbs.map((t) => (
-                  <div
-                    key={t.id}
-                    className="aspect-square overflow-hidden rounded-xl border border-[#EADFD0] bg-[#F3EADC]"
-                  >
-                    <img
-                      src={cloudThumb(t.image_url, 200, 200)}
-                      alt={t.title}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                ))
-              : Array.from({ length: main ? 0 : 3 }).map((_, i) => (
-                  <PlaceholderBox key={i} className="aspect-square" />
-                ))}
+            {thumbs.map((t) => (
+              <div
+                key={t.id}
+                className="aspect-square overflow-hidden rounded-xl border border-[#EADFD0] bg-[#F3EADC]"
+              >
+                <img
+                  src={cloudThumb(t.image_url, 200, 200)}
+                  alt={t.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
+            {Array.from({ length: Math.max(0, 3 - thumbs.length) }).map((_, i) => (
+              <PlaceholderBox key={`thumb-ph-${i}`} className="aspect-square" />
+            ))}
           </div>
         </div>
 

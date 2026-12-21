@@ -135,11 +135,6 @@ export default function TentangPage() {
   return (
     <main>
       <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
-        <CropMark className="left-8 top-8 border-l border-t" />
-        <CropMark className="right-8 top-8 border-r border-t" />
-        <CropMark className="bottom-8 left-8 border-b border-l" />
-        <CropMark className="bottom-8 right-8 border-b border-r" />
-
         <ArticleMotion className="mx-auto max-w-6xl px-5 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
           <div className="reveal-item">
             <Eyebrow>Tentang</Eyebrow>
