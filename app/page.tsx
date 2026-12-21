@@ -9,10 +9,13 @@ import Navbar from "@/components/site/Navbar";
 import PillButton from "@/components/site/PillButton";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
 import { WhatsAppIcon } from "@/components/site/Icons";
-import MediaTile from "@/app/admin/MediaTile";
+import BentoGrid from "@/components/site/BentoGrid";
+import { bentoPlace } from "@/lib/bento";
+import type { BentoItem } from "@/lib/bento";
 import { SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { sql } from "@/lib/db";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
+import ServiceShowcase from "@/components/site/ServiceShowcase";
 
 export const metadata = {
   title: "Sadaya Digital Printing & Advertising",
@@ -28,7 +31,46 @@ const MAPS_OPEN = `https://www.google.com/maps/search/?api=1&query=${encodeURICo
 )}`;
 const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
 
-type GalleryRow = { id: number; title: string; image_url: string; media_type: string };
+type GalleryRow = {
+  id: number;
+  title: string;
+  category: string;
+  image_url: string;
+  media_type: string;
+  orientation: string;
+};
+
+async function ResultGrid() {
+  const rows = (await sql`
+    SELECT id, title, category, image_url, media_type, orientation
+    FROM gallery
+    ORDER BY created_at DESC
+    LIMIT 6
+  `) as unknown as GalleryRow[];
+
+  if (rows.length === 0) {
+    return (
+      <div className="mt-8 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center text-sm text-[#7A6F65]">
+        Hasil cetak terbaik kami akan segera tampil di sini.
+      </div>
+    );
+  }
+
+  const items: BentoItem[] = rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    category: r.category,
+    url: r.image_url,
+    video: r.media_type === "video",
+    landscape: r.orientation === "landscape",
+  }));
+
+  return (
+    <ArticleMotion className="mt-8">
+      <BentoGrid placed={bentoPlace(items)} href="/galeri" autoplay />
+    </ArticleMotion>
+  );
+}
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
@@ -99,43 +141,6 @@ function Svg({ children }: { children: ReactNode }) {
     <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {children}
     </svg>
-  );
-}
-
-async function ResultGrid() {
-  const rows = (await sql`
-    SELECT id, title, image_url, media_type FROM gallery ORDER BY created_at DESC LIMIT 6
-  `) as unknown as GalleryRow[];
-
-  if (rows.length === 0) {
-    return (
-      <div className="mt-8 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center text-sm text-[#7A6F65]">
-        Hasil cetak terbaik kami akan segera tampil di sini.
-      </div>
-    );
-  }
-
-  return (
-    <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-      {rows.map((r) => (
-        <Link
-          key={r.id}
-          href="/galeri"
-          aria-label={`Lihat ${r.title} di galeri`}
-          className="group relative block aspect-[3/4] overflow-hidden rounded-2xl border border-[#EADFD0] bg-[#F3EADC] outline-none transition-colors hover:border-[#EB8517] focus-visible:ring-2 focus-visible:ring-[#EB8517] sm:aspect-[4/3]"
-        >
-          <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.05] motion-reduce:transition-none">
-            <MediaTile url={r.image_url} alt={r.title} video={r.media_type === "video"} />
-          </div>
-          <span className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl bg-white/95 px-3 py-2 shadow-sm">
-            <span className="truncate text-[11px] font-semibold text-[#3B2A14] sm:text-xs">{r.title}</span>
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EB8517] text-white transition-transform duration-300 group-hover:scale-110">
-              <Arrow className="h-2.5 w-2.5" />
-            </span>
-          </span>
-        </Link>
-      ))}
-    </div>
   );
 }
 
@@ -210,80 +215,7 @@ export default function HomePage() {
           </ArticleMotion>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
-          <ArticleMotion>
-            <div className="reveal-item flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
-                <Eyebrow>Layanan</Eyebrow>
-                <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
-                  Layanan <span className="text-[#EB8517]">Kami</span>
-                </h2>
-              </div>
-              <p className="max-w-sm text-sm leading-relaxed text-[#6B6158]">
-                Kami melayani berbagai kebutuhan digital printing dan advertising untuk usaha, acara,
-                maupun keperluan pribadi.
-              </p>
-            </div>
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-              {SERVICE_CATEGORIES.map((c, i) => (
-                <div
-                  key={c.value}
-                  className={`reveal-item group flex flex-col rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6 ${
-                    i % 2 === 0 ? "border-[#F3DFC2] bg-[#FDF0DF]" : "border-[#EADFD0] bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold tabular-nums text-[#EB8517]">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-[#B25E03] ring-1 ring-[#F3DFC2]">
-                      {c.items.length} layanan
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-xl font-semibold tracking-tight text-[#3B2A14]">{c.label}</h3>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {c.items.map((item) => (
-                      <Link
-                        key={item}
-                        href={`/layanan/${c.value}/${serviceSlug(item)}`}
-                        className="rounded-full border border-[#EBDCC6] bg-white px-3 py-1.5 text-xs font-medium text-[#3B332D] transition-colors hover:border-[#EB8517] hover:bg-[#EB8517] hover:text-white"
-                      >
-                        {item}
-                      </Link>
-                    ))}
-                  </div>
-                  <Link
-                    href={`/layanan#${c.value}`}
-                    className="mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-semibold text-[#B25E03] hover:underline"
-                  >
-                    Lihat semua
-                    <Arrow className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-                </div>
-              ))}
-
-              <div className="reveal-item flex flex-col justify-between gap-6 rounded-3xl border-2 border-dashed border-[#EB8517]/50 bg-white p-5 sm:p-6">
-                <div>
-                  <span className="text-xs font-semibold text-[#EB8517]">?</span>
-                  <p className="mt-5 text-xl font-semibold leading-snug tracking-tight text-[#3B2A14]">
-                    Tidak menemukan <span className="text-[#EB8517]">yang kamu cari?</span>
-                  </p>
-                  <p className="mt-2 text-sm text-[#6B6158]">Ceritakan kebutuhannya, kami carikan solusinya.</p>
-                </div>
-                <div className="self-start">
-                  <PillButton
-                    href={waHref("Halo Sadaya, saya mencari layanan cetak yang belum ada di daftar.")}
-                    external={hasWhatsApp}
-                    size="sm"
-                  >
-                    Konsultasi
-                  </PillButton>
-                </div>
-              </div>
-            </div>
-          </ArticleMotion>
-        </section>
+        <ServiceShowcase />
 
         <div className="mt-16 bg-[#FFFCF7] sm:mt-24">
           <HowToOrder />

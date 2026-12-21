@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
+import ServiceShowcase from "@/components/site/ServiceShowcase";
 import { SERVICE_CATEGORIES } from "@/lib/services";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import orangeLogoSadaya from "@/public/img/orangeLogoSadaya.png";
