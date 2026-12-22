@@ -31,6 +31,9 @@ export default function ServiceShowcase() {
           </h2>
         </div>
 
+        <p className="p-3 mt-2 text-center text-[#676767] text-medium font-light"
+        >Kami melayani berbagai kebutuhan digital printing dan advertising <br />untuk usaha, acara, maupun keperluan pribadi.</p>
+
         <div className="reveal-item mt-8 flex flex-col gap-3 lg:h-[26rem] lg:flex-row">
           {SERVICE_CATEGORIES.map((c, i) => {
             const on = active === i;
@@ -131,7 +134,7 @@ export default function ServiceShowcase() {
 
         <div className="reveal-item mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl border-1 border-[#EB8517]/50 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
           <p className="text-lg font-semibold tracking-tight text-[#3B2A14]">
-            Tidak menemukan <span className="text-[#EB8517]">yang kamu cari?</span>
+            Tidak menemukan yang kamu cari ? <span className="text-[#EB8517]">Silahkan hubungi kami</span>
           </p>
           <PillButton
             href={waHref("Halo Sadaya, saya mencari layanan cetak yang belum ada di daftar.")}

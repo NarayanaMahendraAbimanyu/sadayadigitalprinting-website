@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
-import ServiceShowcase from "@/components/site/ServiceShowcase";
-import { SERVICE_CATEGORIES } from "@/lib/services";
+import ServiceShowcase from "@/components/site/ServiceShowcase";  
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import orangeLogoSadaya from "@/public/img/orangeLogoSadaya.png";
+import WhyUs from "@/components/site/WhyUs";
 
 export const metadata = {
   title: "Tentang Kami | Sadaya Digital Printing",
@@ -203,136 +203,9 @@ export default function TentangPage() {
         </ArticleMotion>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
-        <ArticleMotion>
-          <div className="reveal-item text-center">
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
-              Kenapa milih <span className="text-[#EB8517]">Sadaya?</span>
-            </h2>
-          </div>
+      <WhyUs />
 
-          <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-5">
-            {REASONS.map((r, i) => {
-              const solid = r.tone === "solid";
-              return (
-                <div
-                  key={r.title}
-                  className={`reveal-item group relative overflow-hidden rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-7 ${
-                    solid
-                      ? "bg-[#EB8517] text-white"
-                      : "border border-[#F3DFC2] bg-[#FDF0DF] text-[#3B2A14]"
-                  }`}
-                >
-                  <span
-                    className={`absolute right-5 top-4 text-5xl font-semibold tabular-nums ${
-                      solid ? "text-white/15" : "text-[#EB8517]/15"
-                    }`}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span
-                    className={`relative flex h-12 w-12 items-center justify-center rounded-2xl ${
-                      solid ? "bg-white/20 text-white" : "bg-white text-[#EB8517]"
-                    }`}
-                  >
-                    <svg
-                      className="h-6 w-6"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      {r.icon}
-                    </svg>
-                  </span>
-                  <h3 className="relative mt-5 text-lg font-semibold leading-snug">{r.title}</h3>
-                  <p
-                    className={`relative mt-2 text-sm leading-relaxed ${
-                      solid ? "text-white/90" : "text-[#6B6158]"
-                    }`}
-                  >
-                    {r.text}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </ArticleMotion>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
-        <ArticleMotion>
-          <div className="reveal-item text-center">
-            <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-4xl">
-              Kami Melayani Berbagai
-              <br />
-              <span className="text-[#EB8517]">Kebutuhan Cetak Anda</span>
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-            {SERVICE_CATEGORIES.map((c) => (
-              <Link
-                key={c.value}
-                href={`/layanan#${c.value}`}
-                className="reveal-item group flex flex-col justify-between rounded-2xl border border-[#F3DFC2] bg-[#FDF0DF] p-5 outline-none transition-colors hover:border-[#EB8517] focus-visible:ring-2 focus-visible:ring-[#EB8517] sm:min-h-[132px]"
-              >
-                <span className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold tabular-nums text-[#B25E03]">
-                    {c.items.length} layanan
-                  </span>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#EB8517] transition-transform duration-300 group-hover:translate-x-1">
-                    <svg
-                      className="h-3.5 w-3.5"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </span>
-                </span>
-                <span className="mt-6 block text-lg font-semibold leading-snug text-[#3B2A14]">
-                  {c.label}
-                </span>
-              </Link>
-            ))}
-
-            <div className="reveal-item flex flex-col justify-between gap-5 rounded-2xl bg-[#EB8517] p-5 text-white sm:min-h-[132px]">
-              <p className="text-lg font-semibold leading-snug">Tidak menemukan yang kamu cari?</p>
-              <a
-                href={waHref("Halo Sadaya, saya mencari layanan cetak yang belum ada di daftar.")}
-                target={hasWhatsApp ? "_blank" : undefined}
-                rel={hasWhatsApp ? "noopener noreferrer" : undefined}
-                className="group inline-flex w-fit items-center gap-2 rounded-full bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-[#B25E03] transition-colors hover:bg-[#FDF0DF]"
-              >
-                Konsultasi
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EB8517] text-white transition-transform duration-300 group-hover:translate-x-0.5">
-                  <svg
-                    className="h-3.5 w-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </span>
-              </a>
-            </div>
-          </div>
-        </ArticleMotion>
-      </section>
+      <ServiceShowcase />
 
       <div className="mt-8 bg-[#FFFCF7] sm:mt-12">
         <HowToOrder />

@@ -113,25 +113,28 @@ export default function ServiceCatalog() {
                   <Link
                     key={name}
                     href={`/layanan/${group.value}/${serviceSlug(name)}`}
-                    className={`reveal-item group relative flex min-h-[108px] flex-col justify-between overflow-hidden rounded-xl border p-4 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#EB8517]/50 ${
+                    className={`reveal-item group relative flex min-h-[116px] flex-col justify-between overflow-hidden rounded-2xl border p-4 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#EB8517]/50 ${
                       tinted
                         ? "border-[#F3DFC2] bg-[#FDF0DF] hover:border-[#EB8517]"
                         : "border-[#EADFD0] bg-white hover:border-[#EB8517]"
                     }`}
                   >
-                    <span className="text-[11px] font-semibold tabular-nums text-[#C9B79F] transition-colors group-hover:text-[#EB8517] group-focus-visible:text-[#EB8517]">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="block pr-4 text-base font-medium leading-snug text-[#1F1A17] transition-transform duration-300 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5">
-                      {name}
-                    </span>
                     <span
                       aria-hidden="true"
-                      className="absolute inset-y-0 right-0 flex w-9 translate-x-full items-center justify-center bg-[#EB8517] text-white transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-focus-visible:translate-x-0"
-                    >
-                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="m9 6 6 6-6 6" />
-                      </svg>
+                      className="absolute inset-0 origin-bottom scale-y-0 bg-[#EB8517] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 motion-reduce:transition-none"
+                    />
+                    <span className="relative z-10 flex items-center justify-between">
+                      <span className="text-[11px] font-semibold tabular-nums text-[#C9B79F] transition-colors duration-300 group-hover:text-white/80 group-focus-visible:text-white/80">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FDF0DF] text-[#EB8517] transition-all duration-300 group-hover:bg-white group-focus-visible:bg-white hover:-rotate-45 [@media(hover:hover)]:-translate-x-2 [@media(hover:hover)]:scale-75 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0 [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:translate-x-0 [@media(hover:hover)]:group-focus-visible:scale-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
+                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                      </span>
+                    </span>
+                    <span className="relative z-10 block text-base font-medium leading-snug text-[#1F1A17] transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">
+                      {name}
                     </span>
                   </Link>
                 ))}
