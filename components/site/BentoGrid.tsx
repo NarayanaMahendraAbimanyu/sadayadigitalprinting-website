@@ -1,33 +1,38 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { categoryLabel } from "@/lib/categories";
 import { cloudFit } from "@/lib/media";
-import { SLOT_CLASS } from "@/lib/bento";
-import type { Placed, Slot } from "@/lib/bento";
+import type { Placed } from "@/lib/bento";
 
-const SHOW_CATEGORY: Slot[] = ["big", "tall", "wide", "full"];
+const GAP = 12;
 
 function Media({
   url,
   alt,
   video,
-  big,
   autoplay,
+  onRatio,
 }: {
   url: string;
   alt: string;
   video: boolean;
-  big: boolean;
   autoplay: boolean;
+  onRatio: (ratio: number) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const playing = video && autoplay;
+  const poster = cloudFit(url, 1000, 1000);
+
+  const measure = (width: number, height: number) => {
+    if (width && height) onRatio(width / height);
+  };
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (el.readyState >= 1) measure(el.videoWidth, el.videoHeight);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -45,36 +50,57 @@ function Media({
     return () => observer.disconnect();
   }, []);
 
-  const px = big ? 1000 : 640;
-  const poster = cloudFit(url, px, px);
+  const media = "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none";
 
-  return (
-    <div className="absolute inset-0 overflow-hidden bg-[#F3EADC]">
-      <img
-        src={cloudFit(url, 96, 96)}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-xl"
-      />
-      <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none">
-        {playing ? (
-          <video
-            ref={ref}
-            src={url}
-            poster={poster}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label={alt}
-            className="h-full w-full object-contain"
-          />
-        ) : (
-          <img src={poster} alt={alt} loading="lazy" className="h-full w-full object-contain" />
-        )}
-      </div>
-    </div>
+  return playing ? (
+    <video
+      ref={ref}
+      src={url}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={alt}
+      onLoadedMetadata={(e) => measure(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+      className={media}
+    />
+  ) : (
+    <img
+      ref={(el) => {
+        if (el?.complete) measure(el.naturalWidth, el.naturalHeight);
+      }}
+      src={poster}
+      alt={alt}
+      loading="lazy"
+      onLoad={(e) => measure(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+      className={media}
+    />
   );
+}
+
+function buildRows(ratios: number[], width: number) {
+  const target = width / (width < 640 ? 210 : 330);
+  const rows: number[][] = [];
+  let row: number[] = [];
+  let sum = 0;
+
+  ratios.forEach((ratio, index) => {
+    row.push(index);
+    sum += ratio;
+    if (sum >= target) {
+      rows.push(row);
+      row = [];
+      sum = 0;
+    }
+  });
+
+  if (row.length) {
+    if (rows.length && sum < target * 0.6) rows[rows.length - 1].push(...row);
+    else rows.push(row);
+  }
+
+  return { rows, target };
 }
 
 export default function BentoGrid({
@@ -88,64 +114,75 @@ export default function BentoGrid({
   onOpen?: (index: number) => void;
   autoplay?: boolean;
 }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(1150);
+  const [known, setKnown] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const save = useCallback((url: string, ratio: number) => {
+    setKnown((prev) => (prev[url] === ratio ? prev : { ...prev, [url]: ratio }));
+  }, []);
+
+  const ratios = placed.map(({ item }) => known[item.url] ?? (item.landscape ? 1.5 : 0.75));
+  const { rows, target } = buildRows(ratios, width);
+  const widths: string[] = [];
+
+  rows.forEach((row) => {
+    const sum = row.reduce((total, i) => total + ratios[i], 0);
+    const share = Math.max(sum, target * 0.6);
+    row.forEach((i) => {
+      widths[i] = `calc((100% - ${GAP * (row.length - 1)}px) * ${ratios[i] / share} - 0.5px)`;
+    });
+  });
+
   return (
-    <div className="grid auto-rows-[8.5rem] grid-cols-2 gap-3 sm:auto-rows-[10rem] md:auto-rows-[10.5rem] md:grid-cols-4 md:gap-4 lg:auto-rows-[13.5rem]">
-      {placed.map(({ item, slot }, index) => {
-        const cls = `reveal-item group relative block overflow-hidden rounded-2xl border border-[#EADFD0] bg-[#F3EADC] text-left outline-none transition-colors hover:border-[#EB8517] focus-visible:ring-2 focus-visible:ring-[#EB8517] md:rounded-3xl ${SLOT_CLASS[slot]}`;
+    <div ref={box} className="flex flex-wrap items-start justify-center" style={{ columnGap: GAP, rowGap: GAP * 2 }}>
+      {placed.map(({ item }, index) => {
+        const cls = "reveal-item group block min-w-0 text-left outline-none";
 
         const body = (
           <>
-            <Media
-              url={item.url}
-              alt={item.title}
-              video={item.video}
-              big={slot === "big"}
-              autoplay={autoplay}
-            />
+            <span
+              className="relative block overflow-hidden rounded-2xl bg-[#EB8717]/10 group-focus-visible:ring-4 group-focus-visible:ring-[#EB8717]"
+              style={{ aspectRatio: ratios[index] }}
+            >
+              <Media
+                url={item.url}
+                alt={item.title}
+                video={item.video}
+                autoplay={autoplay}
+                onRatio={(ratio) => save(item.url, ratio)}
+              />
 
-            <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#B25E03] shadow-sm">
-              {String(index + 1).padStart(2, "0")}
+              {item.video && (
+                <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#EB8717] shadow-md">
+                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+              )}
+
+              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-[#EB8717] transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
             </span>
 
-            {item.video && (
-              <span className="pointer-events-none absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#EB8517] text-white shadow-sm">
-                <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
-            )}
-
-            <span className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl bg-white/95 px-3 py-2 shadow-sm md:inset-x-2.5 md:bottom-2.5">
-              <span className="min-w-0">
-                <span className="block truncate text-[11px] font-semibold text-[#2B2B2B] sm:text-sm">
-                  {item.title}
-                </span>
-                {SHOW_CATEGORY.includes(slot) && (
-                  <span className="block truncate text-[10px] text-[#EB8717] sm:text-[13px]">
-                    {categoryLabel(item.category)}
-                  </span>
-                )}
-              </span>
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FDF0DF] text-[#EB8517] transition-colors duration-300 group-hover:bg-[#EB8517] group-hover:text-white">
-                <svg
-                  className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-45"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
+            <span className="mt-2.5 block truncate text-xs font-semibold text-[#3c3c3c] transition-colors group-hover:text-[#EB8717] sm:text-sm">
+              {item.title}
+            </span>
+            <span className="block truncate text-[11px] text-[#3c3c3c]/70 sm:text-xs">
+              {categoryLabel(item.category)}
             </span>
           </>
         );
 
         return href ? (
-          <Link key={item.id} href={href} aria-label={`Lihat ${item.title} di galeri`} className={cls}>
+          <Link key={item.id} href={href} aria-label={`Lihat ${item.title} di galeri`} className={cls} style={{ width: widths[index] }}>
             {body}
           </Link>
         ) : (
@@ -155,6 +192,7 @@ export default function BentoGrid({
             onClick={() => onOpen?.(index)}
             aria-label={`Lihat ${item.title}`}
             className={cls}
+            style={{ width: widths[index] }}
           >
             {body}
           </button>
