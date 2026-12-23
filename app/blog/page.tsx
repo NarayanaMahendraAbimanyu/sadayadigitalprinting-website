@@ -78,14 +78,13 @@ export default function BlogPage() {
     <main>
       <ScrollRefresh />
 
-      <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
-        <ArticleMotion className="mx-auto max-w-6xl px-5 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <h1 className="reveal-item mt-4 text-4xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-5xl">
-            Tips &amp; Panduan <span className="text-[#EB8517]">Cetak</span>
+      <section className="bg-[#EB8717]/10 text-[#2b2b2b]">
+        <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
+            Tips & <span className="text-[#EB8717]">Panduan</span>
           </h1>
-          <p className="reveal-item mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#6B6158] sm:text-base">
-            Artikel seputar bahan, desain, dan branding supaya hasil cetakmu rapi, tahan lama,
-            dan sesuai kebutuhan.
+          <p className="reveal-item max-w-md text-base leading-relaxed sm:text-lg">
+            Artikel seputar bahan, desain, dan branding supaya hasil cetakmu rapi, tahan lama, dan sesuai kebutuhan.
           </p>
         </ArticleMotion>
       </section>

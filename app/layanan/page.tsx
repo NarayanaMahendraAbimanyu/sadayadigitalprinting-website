@@ -13,7 +13,7 @@ export const metadata = {
 export default function LayananPage() {
   return (
     <main>
-      <section className="bg-[#EB8717]/10 text-[#3c3c3c]">
+      <section className="bg-[#EB8717]/10 text-[#2b2b2b]">
         <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
             Layanan <span className="text-[#EB8717]">Kami</span>

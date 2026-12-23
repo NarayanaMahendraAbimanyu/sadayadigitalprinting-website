@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { ReactNode } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
-import ServiceShowcase from "@/components/site/ServiceShowcase";  
+import ServiceShowcase from "@/components/site/ServiceShowcase";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
+import { SERVICE_CATEGORIES } from "@/lib/services";
 import orangeLogoSadaya from "@/public/img/orangeLogoSadaya.png";
 import WhyUs from "@/components/site/WhyUs";
 
@@ -22,99 +22,47 @@ const MAPS_QUERY = encodeURIComponent(`Sadaya Digital Printing, ${ADDRESS}`);
 const MAPS_EMBED = `https://www.google.com/maps?q=${MAPS_QUERY}&output=embed`;
 const MAPS_OPEN = `https://www.google.com/maps/search/?api=1&query=${MAPS_QUERY}`;
 
-const REASONS: { title: string; text: string; icon: ReactNode; tone: "solid" | "soft" }[] = [
-  {
-    title: "Pengerjaan Cepat",
-    text: "Proses rapi dan satu-set, biar kebutuhanmu tidak ketunda.",
-    tone: "solid",
-    icon: (
-      <>
-        <circle cx="12" cy="13" r="8" />
-        <path d="M12 9v4l2.5 2M9 2h6" />
-      </>
-    ),
-  },
-  {
-    title: "Bahan & Warna Presisi",
-    text: "Pakai bahan oke dan warna yang pas sesuai ekspektasi.",
-    tone: "soft",
-    icon: (
-      <>
-        <path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4c0-4.1-4-8-9-8z" />
-        <circle cx="7.5" cy="11" r="1" />
-        <circle cx="10.5" cy="7" r="1" />
-        <circle cx="15" cy="7.5" r="1" />
-      </>
-    ),
-  },
-  {
-    title: "Konsultasi Ramah & Gratis",
-    text: "Masih bingung ukuran atau bahan? Tanya aja dulu, gratis kok.",
-    tone: "solid",
-    icon: (
-      <>
-        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
-        <path d="M8.5 11h7M8.5 14h4" />
-      </>
-    ),
-  },
+const INKS = ["#00AEEF", "#EC008C", "#FFD400", "#EB8717"];
+
+const FACTS = [
+  { value: `${SERVICE_CATEGORIES.length} kategori`, label: "Layanan cetak dan advertising" },
+  { value: `${SERVICE_CATEGORIES.reduce((sum, c) => sum + c.items.length, 0)} pilihan`, label: "Produk yang bisa kamu pesan" },
+  { value: "Sampai 02.00", label: "Buka Senin sampai Sabtu, mulai 09.00 WIB" },
 ];
 
-function CropMark({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute hidden h-5 w-5 border-[#E8C79A] sm:block ${className}`}
-    />
-  );
-}
-
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-      {children}
-    </p>
-  );
-}
-
-function RegistrationMark({ className }: { className: string }) {
-  return (
-    <span aria-hidden="true" className={`absolute h-6 w-6 ${className}`}>
-      <span className="absolute inset-0 rounded-full border border-[#E8C79A]" />
-      <span className="absolute left-1/2 top-[-4px] h-[calc(100%+8px)] w-px -translate-x-1/2 bg-[#E8C79A]" />
-      <span className="absolute left-[-4px] top-1/2 h-px w-[calc(100%+8px)] -translate-y-1/2 bg-[#E8C79A]" />
-    </span>
-  );
-}
-
 function AboutVisual() {
-  if (ABOUT_IMAGE) {
-    return (
-      <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#EADFD0] bg-[#F3EADC] lg:aspect-[4/5]">
-        <img src={ABOUT_IMAGE} alt="Sadaya Digital Printing" className="h-full w-full object-cover" />
-      </div>
-    );
-  }
+  const corners = [
+    "left-0 top-0 border-l border-t",
+    "right-0 top-0 border-r border-t",
+    "bottom-0 left-0 border-b border-l",
+    "bottom-0 right-0 border-b border-r",
+  ];
 
   return (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#F3DFC2] bg-[#FDF0DF] lg:aspect-[4/5]">
-      <RegistrationMark className="left-5 top-5" />
-      <RegistrationMark className="right-5 top-5" />
-      <RegistrationMark className="bottom-5 left-5" />
-      <RegistrationMark className="bottom-5 right-5" />
-
-      <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 sm:inset-x-10">
-        <div className="rounded-2xl border border-[#EADFD0] bg-white px-6 py-8 shadow-[0_24px_50px_-28px_rgba(201,111,6,0.45)] sm:px-10 sm:py-12">
-          <Image
-            src={orangeLogoSadaya}
-            alt="Sadaya Digital Printing & Advertising"
-            className="mx-auto h-auto w-full max-w-[260px]"
-            priority
-          />
+    <div className="group relative p-5">
+      {corners.map((corner) => (
+        <span key={corner} aria-hidden="true" className={`absolute h-8 w-8 border-[#3c3c3c]/50 ${corner}`} />
+      ))}
+      <div className="overflow-hidden bg-white shadow-[0_30px_60px_-30px_rgba(60,60,60,0.45)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:-rotate-2 lg:group-hover:rotate-0 motion-reduce:transition-none">
+        <div className="relative aspect-[4/3] lg:aspect-[4/5]">
+          {ABOUT_IMAGE ? (
+            <img src={ABOUT_IMAGE} alt="Sadaya Digital Printing" className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-[#EB8717]/10 px-10">
+              <Image
+                src={orangeLogoSadaya}
+                alt="Sadaya Digital Printing & Advertising"
+                className="h-auto w-full max-w-[300px]"
+                priority
+              />
+            </div>
+          )}
         </div>
-        <p className="mt-3 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-[#B25E03]">
-          Digital Printing &amp; Advertising
-        </p>
+        <div className="flex h-3" aria-hidden="true">
+          {INKS.map((color) => (
+            <span key={color} className="flex-1" style={{ backgroundColor: color }} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -122,67 +70,39 @@ function AboutVisual() {
 
 export default function TentangPage() {
   return (
-    <main>
-      <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
-        <ArticleMotion className="mx-auto max-w-6xl px-5 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <h1 className="reveal-item mt-4 text-4xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-5xl">
-            Mengenal <span className="text-[#EB8517]">Sadaya</span>
+    <main className="text-[#3c3c3c]">
+      <section className="bg-[#EB8717]/10 text-[#2b2b2b]">
+        <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
+            Tentang <span className="text-[#EB8717]">Kami</span>
           </h1>
-          <p className="reveal-item mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#6B6158] sm:text-base">
-            Sadaya Digital Printing &amp; Advertising melayani kebutuhan cetak untuk usaha, acara,
-            maupun keperluan pribadi di Surabaya.
+          <p className="reveal-item max-w-md text-base leading-relaxed sm:text-lg">
+            Sadaya Digital Printing & Advertising melayani kebutuhan cetak untuk usaha, acara, maupun keperluan pribadi di Surabaya.
           </p>
         </ArticleMotion>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-5 sm:pt-20">
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <ArticleMotion>
-          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-16">
+          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] lg:gap-20">
             <div className="reveal-item">
               <AboutVisual />
             </div>
 
             <div className="reveal-item">
-              <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-4xl">
+              <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight text-[#2b2b2b] sm:text-5xl">
                 Semua Kebutuhan Cetak,
                 <br />
-                <span className="text-[#EB8517]">Beres Tanpa Ribet!</span>
+                <span className="text-[#EB8717]">Beres Tanpa Ribet!</span>
               </h2>
-              <p className="mt-5 text-base leading-[1.85] text-[#4A3F36]">
-                <span className="font-semibold text-[#EB8517]">Sadaya</span> hadir untuk membantu
+              <p className="mt-8 text-xl leading-relaxed sm:text-2xl">
+                <span className="font-semibold text-[#EB8717]">Sadaya</span> hadir untuk membantu
                 usaha, acara, dan keperluan pribadi mendapatkan hasil cetak yang rapi tanpa proses
                 yang rumit.
               </p>
-              <p className="mt-4 text-base leading-[1.85] text-[#4A3F36]">
+              <p className="mt-5 max-w-md border-l-4 border-[#EB8717] pl-4 text-base leading-relaxed">
                 Kami membantu memilihkan bahan dan ukuran yang pas, supaya kamu tidak perlu bingung.
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <PillButton
-                  href={waHref("Halo Sadaya, saya ingin konsultasi kebutuhan cetak.")}
-                  external={hasWhatsApp}
-                  size="sm"
-                >
-                  Konsultasi
-                </PillButton>
-                <Link
-                  href="/galeri"
-                  className="group inline-flex items-center gap-2 rounded-full border border-[#EBDCC6] bg-white px-5 py-2.5 text-sm font-semibold text-[#B25E03] transition-colors hover:border-[#EB8517]"
-                >
-                  Lihat Galeri
-                  <svg
-                    className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </Link>
-              </div>
             </div>
           </div>
         </ArticleMotion>
@@ -192,78 +112,48 @@ export default function TentangPage() {
 
       <ServiceShowcase />
 
-      <div className="mt-8 bg-[#FFFCF7] sm:mt-12">
+      <div className="mt-8 bg-[#EB8717]/5 sm:mt-12">
         <HowToOrder />
       </div>
 
-      <section className="mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-5 sm:pt-8">
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <ArticleMotion>
-          <div className="reveal-item grid overflow-hidden rounded-3xl border border-[#F3DFC2] bg-[#FDF0DF] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <div className="p-6 sm:p-8 lg:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B25E03]">
+          <div className="reveal-item grid overflow-hidden rounded-3xl lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <div className="bg-[#EB8717] p-7 text-white sm:p-10">
+              <h2 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                 Mau cetak?
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-3xl">
-                Datang langsung ke <span className="text-[#EB8517]">Sadaya</span>
+                <br />
+                Datang langsung ke Sadaya
               </h2>
 
-              <ul className="mt-6 space-y-4 text-sm leading-relaxed text-[#6B6158]">
-                <li className="flex gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#EB8517]">
-                    <svg
-                      className="h-4 w-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
-                      <circle cx="12" cy="10" r="2.5" />
-                    </svg>
-                  </span>
-                  <span>{ADDRESS}</span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#EB8517]">
-                    <svg
-                      className="h-4 w-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 2" />
-                    </svg>
-                  </span>
-                  <span>
-                    Senin - Sabtu
-                    <br />
-                    <span className="font-medium text-[#3B2A14]">Jam 09.00 - 02.00 WIB</span>
-                  </span>
-                </li>
-              </ul>
+              <dl className="mt-8 text-sm leading-relaxed">
+                <div className="border-t border-white/40 py-4">
+                  <dt className="font-semibold">Alamat</dt>
+                  <dd>{ADDRESS}</dd>
+                </div>
+                <div className="border-y border-white/40 py-4">
+                  <dt className="font-semibold">Jam buka</dt>
+                  <dd>Senin - Sabtu, Jam 09.00 - 02.00 WIB</dd>
+                </div>
+              </dl>
 
-              <div className="mt-7">
-                <PillButton href={MAPS_OPEN} external size="sm">
-                  Lihat Google Maps
-                </PillButton>
-              </div>
+              <a
+                href={MAPS_OPEN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-7 inline-block rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#3c3c3c] outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/60"
+              >
+                Lihat Google Maps
+              </a>
             </div>
 
-            <div className="min-h-[260px] border-t border-[#F3DFC2] bg-[#F3EADC] lg:border-l lg:border-t-0">
+            <div className="min-h-[320px] bg-[#EB8717]/10">
               <iframe
                 title="Lokasi Sadaya Digital Printing di Google Maps"
                 src={MAPS_EMBED}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="h-full min-h-[260px] w-full border-0"
+                className="h-full min-h-[320px] w-full border-0"
                 allowFullScreen
               />
             </div>
