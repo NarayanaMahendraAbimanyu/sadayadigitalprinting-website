@@ -10,47 +10,36 @@ export const metadata = {
     "Banner, stiker, cetak kertas, media cetak lain, hingga signage dan akrilik. Semua kebutuhan digital printing dan advertising ada di Sadaya.",
 };
 
-function CropMark({ className }: { className: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`absolute hidden h-5 w-5 border-[#E8C79A] sm:block ${className}`}
-    />
-  );
-}
-
 export default function LayananPage() {
   return (
     <main>
-      <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
-        <ArticleMotion className="mx-auto max-w-6xl px-5 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <h1 className="reveal-item mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            Layanan <span className="text-[#EB8517]">Kami</span>
+      <section className="bg-[#EB8717]/10 text-[#3c3c3c]">
+        <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
+            Layanan <span className="text-[#EB8717]">Kami</span>
           </h1>
-          <p className="reveal-item mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#6B6158] sm:text-base">
-            Kami melayani berbagai kebutuhan digital printing dan advertising
-            untuk usaha, acara, maupun keperluan pribadi.
+          <p className="reveal-item max-w-md text-base leading-relaxed sm:text-lg">
+            Kami melayani berbagai kebutuhan digital printing dan advertising untuk usaha, acara,
+            maupun keperluan pribadi.
           </p>
         </ArticleMotion>
       </section>
 
       <ServiceCatalog />
 
-      <div className="bg-[#FFFCF7]">
+      <div className="bg-[#F7FBFD]">
         <HowToOrder />
       </div>
 
-      <section className="mx-auto max-w-5xl px-5 pb-20">
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
         <ArticleMotion className="reveal-item-wrap">
-          <div className="reveal-item flex flex-col items-start justify-between gap-5 rounded-2xl bg-[#FDF0DF] p-6 sm:flex-row sm:items-center sm:p-8">
+          <div className="reveal-item flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#EB8717]/10 p-8 sm:p-10 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">
-                Tidak menemukan{" "}
-                <span className="text-[#EB8517]">yang kamu cari?</span>
+              <h2 className="text-2xl font-semibold tracking-tight text-[#3c3c3c] sm:text-2xl">
+                Tidak menemukan yang kamu cari?
               </h2>
-              <p className="mt-1.5 text-sm text-[#6B6158]">
-                Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran
-                yang pas.
+              <p className="mt-2 text-sm text-[#3c3c3c] sm:text-base">
+                Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas.
               </p>
             </div>
             <PillButton

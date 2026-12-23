@@ -2,10 +2,16 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
+import { CATEGORY_INTRO, SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import { gsap, useGSAP, revealBatch } from "@/lib/gsap";
 import PillButton from "@/components/site/PillButton";
+
+const INKS = [
+  { line: "border-[#00AEEF]", fill: "bg-[#00AEEF]", arrow: "text-[#00AEEF]", hover: "group-hover:text-[#082B40] group-focus-visible:text-[#082B40]" },
+  { line: "border-[#EC008C]", fill: "bg-[#EC008C]", arrow: "text-[#EC008C]", hover: "group-hover:text-white group-focus-visible:text-white" },
+  { line: "border-[#FFD400]", fill: "bg-[#FFD400]", arrow: "text-[#D4A900]", hover: "group-hover:text-[#082B40] group-focus-visible:text-[#082B40]" },
+];
 
 export default function ServiceCatalog() {
   const root = useRef<HTMLDivElement>(null);
@@ -35,114 +41,93 @@ export default function ServiceCatalog() {
   );
 
   const chips = [
-    { value: "all", label: "Semua" },
-    ...SERVICE_CATEGORIES.map((c) => ({ value: c.value, label: c.short })),
+    { value: "all", label: "Semua", count: allTotal },
+    ...SERVICE_CATEGORIES.map((c) => ({ value: c.value, label: c.short, count: c.items.length })),
   ];
 
   return (
-    <div ref={root} className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:pt-12">
-      <div className="flex flex-wrap justify-center gap-2">
-        {chips.map((chip) => {
-          const active = filter === chip.value;
-          return (
-            <button
-              key={chip.value}
-              type="button"
-              onClick={() => setFilter(chip.value)}
-              aria-pressed={active}
-              className={`rounded-full border px-5 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? "border-[#EB8517] bg-[#EB8517] text-white"
-                  : "border-[#E5D8C4] bg-white text-[#3B332D] hover:border-[#EB8517] hover:text-[#EB8517]"
-              }`}
-            >
-              {chip.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="relative mx-auto mt-5 max-w-md">
+    <div ref={root} className="mx-auto max-w-6xl px-5 py-12 sm:py-16 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-16">
+      <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari layanan..."
           aria-label="Cari layanan"
-          className="w-full rounded-full border border-[#E5D8C4] bg-white py-3 pl-5 pr-14 text-sm outline-none transition placeholder:text-[#A89B8D] focus:border-[#EB8517] focus:ring-2 focus:ring-[#EB8517]/20 [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full border-b-1 border-black/20 bg-transparent py-3 text-base text-black outline-none transition-colors placeholder:text-black/30 focus:border-black"
         />
-        <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#EB8517] text-white">
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </span>
-      </div>
 
-      <p className="mt-8 text-sm text-[#7A6F65]" aria-live="polite">
-        {isDefault ? `Menampilkan semua layanan (${allTotal})` : `Menampilkan ${total} layanan`}
-      </p>
-
-      {groups.length === 0 ? (
-        <div className="reveal-item mt-6 flex flex-col items-center rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center">
-          <p className="text-base font-semibold">Layanan tidak ditemukan</p>
-          <p className="mt-1 text-sm text-[#7A6F65]">Coba kata lain, atau tanyakan langsung ke kami.</p>
-          <PillButton
-            href={waHref(`Halo Sadaya, saya mencari layanan "${query.trim()}".`)}
-            external={hasWhatsApp}
-            className="mt-6"
-          >
-            Tanya via WhatsApp
-          </PillButton>
+        <div className="mt-5 flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
+          {chips.map((chip) => {
+            const active = filter === chip.value;
+            return (
+              <button
+                key={chip.value}
+                type="button"
+                onClick={() => setFilter(chip.value)}
+                aria-pressed={active}
+                className={`flex shrink-0 items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#EB8717] ${
+                  active ? "bg-[#EB8717] text-white font-semibold" : "text-black/50 hover:bg-[#EB8717]/10 font-normal"
+                }`}
+              >
+                {chip.label}
+                <span className="text-xs tabular-nums">{chip.count}</span>
+              </button>
+            );
+          })}
         </div>
-      ) : (
-        groups.map((group, groupIndex) => {
-          const tinted = groupIndex % 2 === 0;
-          return (
-            <section key={group.value} id={group.value} className="mt-8 scroll-mt-28">
-              <div className="reveal-item flex items-center gap-3">
-                <h2 className="text-[15px] font-semibold text-[#EB8517]">{group.label}</h2>
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#EB8517] px-1.5 text-[11px] font-semibold tabular-nums text-white">
-                  {group.items.length}
-                </span>
-                <span className="h-px flex-1 bg-[#F0E4D1]" />
+
+        <p className="mt-4 text-sm text-black/50 font-normal" aria-live="polite">
+          {isDefault ? `Menampilkan semua layanan (${allTotal})` : `Menampilkan ${total} layanan`}
+        </p>
+      </aside>
+
+      <div className="mt-10 min-w-0 lg:mt-0">
+        {groups.length === 0 ? (
+          <div className="reveal-item flex flex-col items-center rounded-2xl bg-[#EB8717]/10 px-6 py-16 text-center">
+            <p className="text-lg font-semibold text-[#464646]">Layanan tidak ditemukan</p>
+            <p className="mt-1 text-sm text-[#464646]">Coba kata lain, atau tanyakan langsung ke kami.</p>
+            <PillButton
+              href={waHref(`Halo Sadaya, saya mencari layanan "${query.trim()}".`)}
+              external={hasWhatsApp}
+              className="mt-6"
+            >
+              Tanya via WhatsApp
+            </PillButton>
+          </div>
+        ) : (
+          groups.map((group) => {
+            const ink = INKS[SERVICE_CATEGORIES.findIndex((c) => c.value === group.value) % INKS.length];
+            return (
+            <section key={group.value} id={group.value} className="mb-16 scroll-mt-28 last:mb-0">
+              <div className={`reveal-item border-b-4 pb-4 ${ink.line}`}>
+                <h2 className="text-2xl font-semibold tracking-tight text-[#3c3c3c] sm:text-3xl">{group.label}</h2>
+                <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-black/60">{CATEGORY_INTRO[group.value] ?? ""}</p>
               </div>
 
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {group.items.map((name, i) => (
-                  <Link
-                    key={name}
-                    href={`/layanan/${group.value}/${serviceSlug(name)}`}
-                    className={`reveal-item group relative flex min-h-[116px] flex-col justify-between overflow-hidden rounded-2xl border p-4 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-[#EB8517]/50 ${
-                      tinted
-                        ? "border-[#F3DFC2] bg-[#FDF0DF] hover:border-[#EB8517]"
-                        : "border-[#EADFD0] bg-white hover:border-[#EB8517]"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 origin-bottom scale-y-0 bg-[#EB8517] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100 motion-reduce:transition-none"
-                    />
-                    <span className="relative z-10 flex items-center justify-between">
-                      <span className="text-[11px] font-semibold tabular-nums text-[#C9B79F] transition-colors duration-300 group-hover:text-white/80 group-focus-visible:text-white/80">
-                        {String(i + 1).padStart(2, "0")}
+              <ul className="grid sm:grid-cols-2 sm:gap-x-8">
+                {group.items.map((name) => (
+                  <li key={name} className="reveal-item border-b border-[#E3EDF3]">
+                    <Link
+                      href={`/layanan/${group.value}/${serviceSlug(name)}`}
+                      className="group relative flex min-h-[72px] items-center justify-between gap-4 overflow-hidden px-3 py-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14405C]"
+                    >
+                      <span aria-hidden="true" className={`${ink.fill} absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none`} />
+                      <span className={`${ink.hover} relative text-lg font-medium leading-snug text-[#3c3c3c] transition-colors duration-300`}>
+                        {name}
                       </span>
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FDF0DF] text-[#EB8517] transition-all duration-300 group-hover:bg-white group-focus-visible:bg-white hover:-rotate-45 [@media(hover:hover)]:-translate-x-2 [@media(hover:hover)]:scale-75 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-x-0 [@media(hover:hover)]:group-hover:scale-100 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-visible:translate-x-0 [@media(hover:hover)]:group-focus-visible:scale-100 [@media(hover:hover)]:group-focus-visible:opacity-100">
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M5 12h14M13 6l6 6-6 6" />
-                        </svg>
-                      </span>
-                    </span>
-                    <span className="relative z-10 block text-base font-medium leading-snug text-[#1F1A17] transition-colors duration-300 group-hover:text-white group-focus-visible:text-white">
-                      {name}
-                    </span>
-                  </Link>
+                      <svg className={`${ink.arrow} ${ink.hover} relative h-5 w-5 shrink-0 transition duration-300 group-hover:translate-x-1 motion-reduce:transition-none`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </section>
-          );
-        })
-      )}
+            );
+          })
+        )}
+      </div>
     </div>
   );
 }

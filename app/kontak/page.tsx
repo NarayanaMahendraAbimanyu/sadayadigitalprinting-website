@@ -230,37 +230,47 @@ export default function KontakPage() {
 
       <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-5 sm:pt-14">
         <ArticleMotion>
-          <div className="reveal-item grid overflow-hidden rounded-3xl border border-[#EADFD0] bg-white lg:grid-cols-2">
-            <div className="border-b border-[#EADFD0] bg-[#FDF8F0] p-4 sm:p-6 lg:border-b-0 lg:border-r">
-              <div className="flex h-full min-h-[360px] flex-col overflow-hidden rounded-2xl border border-[#EADFD0] bg-white">
-                <div className="flex items-center gap-3 border-b border-[#F3DFC2] bg-[#FDF0DF] px-4 py-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EB8517] text-sm font-semibold text-white">
+          <div className="reveal-item grid rounded-3xl border border-[#FCE0BC] bg-white lg:grid-cols-2">
+            <div className="rounded-t-3xl border-b border-[#FCE0BC] bg-[#FDF0DF] p-4 sm:p-6 lg:rounded-l-3xl lg:rounded-tr-none lg:border-b-0 lg:border-r">
+              <div className="flex min-h-[360px] flex-col overflow-hidden rounded-2xl bg-white shadow-[0_30px_60px_-36px_rgba(201,111,6,0.55)] lg:sticky lg:top-28 lg:h-[34rem]">
+                <div className="flex items-center gap-3 bg-[#EB8717] px-4 py-3">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-sm font-semibold text-[#EB8717]">
                     S
                   </span>
                   <div className="leading-tight">
-                    <p className="text-sm font-semibold text-[#3B2A14]">Sadaya AI</p>
-                    <p className="flex items-center gap-1.5 text-[11px] text-[#7A6F65]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#C9B79F]" />
+                    <p className="text-sm font-semibold text-white">Sadaya AI</p>
+                    <p className="flex items-center gap-1.5 text-[11px] text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
                       Segera hadir
                     </p>
                   </div>
                 </div>
+                <div className="flex h-1" aria-hidden="true">
+                  {["#FFE4C4", "#FFC27A", "#F59E3B", "#D97706"].map((color) => (
+                    <span key={color} className="flex-1" style={{ backgroundColor: color }} />
+                  ))}
+                </div>
 
-                <div className="flex-1 space-y-3 p-4">
-                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-[#EB8517] px-4 py-2.5 text-sm text-white">
+                <div className="flex-1 space-y-3 bg-[#FFFCF7] bg-[radial-gradient(#FCE0BC_1.5px,transparent_1.5px)] p-4 [background-size:18px_18px]">
+                  <div className="max-w-[85%] rounded-2xl rounded-tl-sm bg-[#EB8717] px-4 py-2.5 text-sm text-white shadow-md">
                     Halo, aku Sadaya AI. Ada yang ingin ditanyakan?
+                  </div>
+                  <div className="flex w-fit gap-1.5 rounded-full bg-white px-4 py-3 shadow-sm" aria-hidden="true">
+                    {["#FFC27A", "#F59E3B", "#D97706"].map((color, i) => (
+                      <span key={color} className="h-2 w-2 rounded-full motion-safe:animate-bounce" style={{ backgroundColor: color, animationDelay: `${i * 0.15}s` }} />
+                    ))}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 border-t border-[#F3DFC2] p-3">
+                <div className="flex items-center gap-2 border-t border-[#FCE0BC] p-3">
                   <input
                     type="text"
                     disabled
                     placeholder="Fitur ini segera hadir"
                     aria-label="Ketik pesan (segera hadir)"
-                    className="min-w-0 flex-1 rounded-full border border-[#EADFD0] bg-[#FBF5EC] px-4 py-2.5 text-sm placeholder:text-[#A89B8D] disabled:cursor-not-allowed"
+                    className="min-w-0 flex-1 rounded-full border border-[#FCE0BC] bg-[#FFF8EF] px-4 py-2.5 text-sm placeholder:text-[#D9A263] disabled:cursor-not-allowed"
                   />
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F3DFC2] text-white">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FCE0BC] text-white">
                     <Svg>
                       <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
                     </Svg>

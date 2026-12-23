@@ -69,7 +69,7 @@ async function ResultGrid() {
 
   if (rows.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center text-sm text-[#7A6F65]">
+      <div className="mt-8 rounded-2xl border border-dashed border-[#EB8717] bg-[#EB8717]/10 px-6 py-16 text-center text-sm text-[#2B2B2B]">
         Hasil cetak terbaik kami akan segera tampil di sini.
       </div>
     );
@@ -88,14 +88,6 @@ async function ResultGrid() {
     <ArticleMotion className="mt-8">
       <BentoGrid placed={bentoPlace(items)} href="/galeri" autoplay />
     </ArticleMotion>
-  );
-}
-
-function Eyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-      {children}
-    </p>
   );
 }
 
@@ -153,19 +145,19 @@ async function HeroWall() {
                     popoverTarget={photo ? `foto-${photo.id}` : undefined}
                     tabIndex={i >= items.length ? -1 : 0}
                     aria-label={photo ? `Perbesar foto ${photo.title}` : "Sadaya"}
-                    className={`wall-card group relative block w-full cursor-zoom-in rounded-xl border border-[#F3DFC2] bg-white p-1.5 pb-3 shadow-[0_18px_36px_-20px_rgba(201,111,6,0.6)] outline-none focus-visible:ring-4 focus-visible:ring-[#EB8517] ${((i % items.length) + column) % 2 ? "aspect-square" : "aspect-[4/5]"}`}
+                    className={`wall-card group relative block w-full cursor-zoom-in rounded-xl border border-[#E0E9E8] bg-white p-1.5 pb-3 shadow-[0_18px_36px_-20px_rgba(18,80,76,0.6)] outline-none focus-visible:ring-4 focus-visible:ring-[#EB8717] ${((i % items.length) + column) % 2 ? "aspect-square" : "aspect-[4/5]"}`}
                   >
                     {photo ? (
                       <img src={resize(photo.image_url, 500)} alt="" className="h-full w-full rounded-lg object-cover" />
                     ) : (
-                      <span className="flex h-full w-full items-center justify-center rounded-xl bg-[#FFFCF7] text-sm font-semibold text-[#EB8517]">
+                      <span className="flex h-full w-full items-center justify-center rounded-xl bg-[#F6F9F9] text-sm font-semibold text-[#EB8717]">
                         Sadaya
                       </span>
                     )}
                     {photo && (
-                      <span className="pointer-events-none absolute inset-x-3 bottom-4 translate-y-2 rounded-xl bg-[#3B2A14] px-3 py-2 text-left text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                      <span className="pointer-events-none absolute inset-x-3 bottom-4 translate-y-2 rounded-xl bg-[#2b2b2b] px-3 py-2 text-left text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
                         <span className="block truncate text-xs font-semibold">{photo.title}</span>
-                        <span className="block text-[10px] text-[#FFD9A8]">Klik untuk perbesar</span>
+                        <span className="block text-[10px] text-[#FFFFFF]">Klik untuk perbesar</span>
                       </span>
                     )}
                   </button>
@@ -181,16 +173,16 @@ async function HeroWall() {
           key={photo.id}
           id={`foto-${photo.id}`}
           popover="auto"
-          className="m-auto max-w-[92vw] rounded-3xl bg-white p-3 shadow-2xl backdrop:bg-[#3B2A14]/80"
+          className="m-auto max-w-[92vw] rounded-3xl bg-white p-3 shadow-2xl backdrop:bg-[#3c3c3c]/80"
         >
           <img src={resize(photo.image_url, 1600)} alt={photo.title} loading="lazy" className="max-h-[75svh] min-h-40 min-w-64 max-w-full rounded-2xl object-contain" />
           <div className="flex items-center justify-between gap-6 px-2 pb-1 pt-3">
-            <p className="text-base font-semibold text-[#3B2A14]">{photo.title}</p>
+            <p className="text-base font-semibold text-[#3c3c3c]">{photo.title}</p>
             <button
               type="button"
               popoverTarget={`foto-${photo.id}`}
               popoverTargetAction="hide"
-              className="rounded-full bg-[#EB8517] px-5 py-2 text-sm font-semibold text-white hover:bg-[#B25E03]"
+              className="rounded-full bg-[#EB8717] px-5 py-2 text-sm font-semibold text-white hover:bg-[#EB8717]/80"
             >
               Tutup
             </button>
@@ -203,12 +195,10 @@ async function HeroWall() {
 
 function InfoRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <li className="flex gap-4 rounded-2xl border border-[#F3DFC2] bg-white/70 p-4 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[#EB8517]/50 hover:bg-white">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FDF0DF] text-[#EB8517]">
-        {icon}
-      </span>
-      <div className="min-w-0 text-sm leading-relaxed text-[#6B6158]">
-        <p className="font-semibold text-[#3B2A14]">{title}</p>
+    <li className="flex gap-4 border-t border-white/20 py-5">
+      <span className="mt-3 text-[#eb8717]">{icon}</span>
+      <div className="min-w-0 text-sm leading-relaxed text-black/80">
+        <p className="font-semibold text-lg">{title}</p>
         {children}
       </div>
     </li>
@@ -225,27 +215,24 @@ function Svg({ children }: { children: ReactNode }) {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-white text-[#1F1A17] antialiased">
-      <Suspense fallback={<div className="h-[72px] border-b border-[#EADFD0] bg-white" />}>
+    <div className="min-h-screen bg-white text-[#3c3c3c] antialiased">
+      <Suspense fallback={<div className="h-[72px] border-b border-[#E3E8E7] bg-white" />}>
         <Navbar />
       </Suspense>
       <ScrollRefresh />
 
       <main>
-        <section className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#FDF0DF]">
+        <section className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#EB8717]/10">
           <ArticleMotion className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-5 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
             <div>
-              <div className="reveal-item">
-                <Eyebrow>Print apapun bisa dan tanpa ribet</Eyebrow>
-              </div>
-              <h1 className="reveal-item mt-4 text-4xl font-semibold leading-[1.12] tracking-tight text-[#3B2A14] sm:text-5xl lg:text-[56px]">
+              <h1 className="reveal-item mt-4 text-4xl font-semibold leading-[1.12] tracking-tight text-[#2b2b2bx] sm:text-5xl lg:text-[56px]">
                 Semua Kebutuhan
                 <br />
                 Cetak,
                 <br />
-                <span className="text-[#EB8517]">Beres Tanpa Ribet!</span>
+                <span className="text-[#EB8717]">Beres Tanpa Ribet!</span>
               </h1>
-              <p className="reveal-item mt-5 max-w-md text-sm leading-relaxed text-[#6B6158] sm:text-base">
+              <p className="reveal-item mt-5 max-w-md text-sm leading-relaxed text-[#3c3c3c] sm:text-base">
                 Mulai dari cetak banner, kartu nama, sampai cetak stiker mobil. Ceritakan kebutuhan
                 cetakmu, dan kami akan bantu pilihkan bahan dan ukuran yang pas.
               </p>
@@ -256,26 +243,26 @@ export default function HomePage() {
 
                 <Link
                   href="/galeri"
-                  className="group relative inline-flex items-center gap-2.5 pb-2 text-sm font-semibold text-[#B25E03] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#EB8517] focus-visible:ring-offset-4"
+                  className="group relative inline-flex items-center gap-2.5 pb-2 text-sm font-semibold text-[#EB8717] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#EB8717] focus-visible:ring-offset-4"
                 >
                   <span className="relative block h-5 overflow-hidden">
                     <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
                       <span className="block h-5 whitespace-nowrap leading-5">Galeri Kami</span>
-                      <span className="block h-5 whitespace-nowrap leading-5 text-[#EB8517]" aria-hidden="true">
+                      <span className="block h-5 whitespace-nowrap leading-5 text-[#EB8717]" aria-hidden="true">
                         Galeri Kami
                       </span>
                     </span>
                   </span>
 
-                  <span className="relative flex h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-[#EB8517]/10 text-[#EB8517] transition-colors duration-300 group-hover:bg-[#EB8517] group-hover:text-white group-focus-visible:bg-[#EB8517] group-focus-visible:text-white">
+                  <span className="relative flex h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-[#EB8717]/10 text-[#EB8717] transition-colors duration-300 group-hover:bg-[#EB8717] group-hover:text-white group-focus-visible:bg-[#EB8717] group-focus-visible:text-white">
                     <DiagArrow className="absolute h-3 w-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-5 group-hover:translate-x-5 group-focus-visible:-translate-y-5 group-focus-visible:translate-x-5 motion-reduce:transition-none" />
                     <DiagArrow className="absolute h-3 w-3 -translate-x-5 translate-y-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 motion-reduce:transition-none" />
                   </span>
 
-                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#EB8517]/30" />
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#EB8717]/30" />
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-[#EB8517] transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100 motion-reduce:transition-none"
+                    className="absolute inset-x-0 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-[#EB8717] transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100 motion-reduce:transition-none"
                   />
                 </Link>
               </div>
@@ -291,48 +278,47 @@ export default function HomePage() {
 
         <ServiceShowcase />
 
-        <div className="mt-16 bg-[#FFFCF7] sm:mt-24">
+        <div className="mt-16 bg-[#EB8717]/10 sm:mt-24">
           <HowToOrder />
         </div>
 
-        <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-5 sm:pt-12">
+        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
           <ArticleMotion>
-            <div className="reveal-item text-center">
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
-                Hasil Cetak <span className="text-[#EB8517]">Kami</span>
-              </h2>
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#6B6158] sm:text-base">
-                Kumpulan hasil produksi digital printing dan advertising terbaik kami untuk mendukung
-                bisnis, acara, dan kebutuhan promosi Anda.
-              </p>
+            <div className="reveal-item flex flex-col items-start justify-between gap-6 border-b border-[#E3E8E7] pb-8 sm:flex-row sm:items-end">
+              <div>
+                <h2 className="text-3xl font-semibold tracking-tight text-[#3c3c3c] sm:text-5xl">
+                  Hasil Cetak <span className="text-[#EB8717]">Kami</span>
+                </h2>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#2B2B2B]/70 sm:text-base">
+                  Kumpulan hasil produksi digital printing dan advertising terbaik kami untuk mendukung
+                  bisnis, acara, dan kebutuhan promosi Anda.
+                </p>
+              </div>
+              <PillButton href="/galeri" size="sm">
+                Lihat Lebih Banyak
+              </PillButton>
             </div>
           </ArticleMotion>
 
-          <Suspense fallback={<div className="mt-8 aspect-[3/2] animate-pulse rounded-2xl bg-[#F1E6D6]" />}>
+          <Suspense fallback={<div className="mt-8 aspect-[3/2] animate-pulse rounded-2xl bg-[#EEF2F2]" />}>
             <ResultGrid />
           </Suspense>
-
-          <div className="mt-8 flex justify-center">
-            <PillButton href="/galeri" size="sm">
-              Lihat Lebih Banyak
-            </PillButton>
-          </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-5 sm:pt-24">
           <ArticleMotion>
-            <div className="reveal-item relative overflow-hidden rounded-[2rem] bg-[#FDF0DF] p-5 sm:p-8 lg:p-12">
-              <div className="relative grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
-                <div>
-                  <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
-                    Hubungi <span className="text-[#EB8517]">Kami</span>
+            <div className="reveal-item overflow-hidden rounded-3xl border border-[#E3E8E7] bg-white">
+              <div className="grid lg:grid-cols-[1fr_1.1fr]">
+                <div className="bg-[#EB8717]/10 p-6 sm:p-10">
+                  <h2 className="text-3xl font-semibold tracking-tight text-black sm:text-5xl">
+                    Hubungi <span className="text-[#EB8717]">Kami</span>
                   </h2>
-                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#6B6158] sm:text-base">
+                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#2b2b2b] sm:text-base">
                     Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas, lengkap
                     dengan penawaran yang cepat dan jelas.
                   </p>
 
-                  <ul className="mt-7 space-y-3">
+                  <ul className="mt-8">
                     <InfoRow
                       title="Lokasi"
                       icon={
@@ -342,12 +328,12 @@ export default function HomePage() {
                         </Svg>
                       }
                     >
-                      <p>{ADDRESS}</p>
+                      <p className="text-black/70">{ADDRESS}</p>
                       <a
                         href={MAPS_OPEN}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-block text-xs font-semibold text-[#EB8517] hover:underline"
+                        className="mt-1 inline-block text-xs font-semibold text-[#EB8717] hover:underline"
                       >
                         Buka di Google Maps
                       </a>
@@ -361,22 +347,12 @@ export default function HomePage() {
                         </Svg>
                       }
                     >
-                      <p>Senin - Sabtu, Jam 09.00 - 02.00 WIB</p>
-                    </InfoRow>
-                    <InfoRow title="WhatsApp" icon={<WhatsAppIcon />}>
-                      <a
-                        href={waHref("Halo Sadaya, saya ingin bertanya.")}
-                        target={hasWhatsApp ? "_blank" : undefined}
-                        rel={hasWhatsApp ? "noopener noreferrer" : undefined}
-                        className="text-xs font-semibold text-[#EB8517] hover:underline"
-                      >
-                        Chat langsung, dibalas secepatnya
-                      </a>
+                      <p className="text-black/70">Senin - Sabtu, Jam 09.00 - 02.00 WIB</p>
                     </InfoRow>
                   </ul>
                 </div>
 
-                <div className="rounded-3xl border border-[#EADFD0] bg-white p-5 shadow-[0_30px_60px_-36px_rgba(201,111,6,0.55)] sm:p-8">
+                <div className="p-6 sm:p-10">
                   <ContactForm />
                 </div>
               </div>

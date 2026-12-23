@@ -117,11 +117,11 @@ export default function BentoGrid({
 
             <span className="pointer-events-none absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-xl bg-white/95 px-3 py-2 shadow-sm md:inset-x-2.5 md:bottom-2.5">
               <span className="min-w-0">
-                <span className="block truncate text-[11px] font-semibold text-[#3B2A14] sm:text-xs">
+                <span className="block truncate text-[11px] font-semibold text-[#2B2B2B] sm:text-sm">
                   {item.title}
                 </span>
                 {SHOW_CATEGORY.includes(slot) && (
-                  <span className="block truncate text-[10px] text-[#B25E03] sm:text-[11px]">
+                  <span className="block truncate text-[10px] text-[#EB8717] sm:text-[13px]">
                     {categoryLabel(item.category)}
                   </span>
                 )}

@@ -9,10 +9,10 @@ import { CATEGORY_INTRO, SERVICE_CATEGORIES, serviceSlug } from "@/lib/services"
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 
 const INKS = [
-  { ink: "#00AEEF", hover: "group-hover:text-[#3B2A14] group-focus-visible:text-[#3B2A14]" },
+  { ink: "#00AEEF", hover: "group-hover:text-[#2b2b2b] group-focus-visible:text-[#2b2b2b]" },
   { ink: "#EC008C", hover: "group-hover:text-white group-focus-visible:text-white" },
-  { ink: "#FFD400", hover: "group-hover:text-[#3B2A14] group-focus-visible:text-[#3B2A14]" },
-  { ink: "#3B2A14", hover: "group-hover:text-white group-focus-visible:text-white" },
+  { ink: "#FFD400", hover: "group-hover:text-[#2b2b2b] group-focus-visible:text-[#2b2b2b]" },
+  { ink: "#2b2b2b", hover: "group-hover:text-white group-focus-visible:text-white" },
 ];
 
 export default function ServiceShowcase() {
@@ -21,16 +21,16 @@ export default function ServiceShowcase() {
   return (
     <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
       <ArticleMotion>
-        <div className="reveal-item text-center">
-          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-4xl">
+        <div className="reveal-item">
+          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#2b2b2b] sm:text-5xl">
             Kami Melayani Berbagai
             <br />
-            <span className="text-[#EB8517]">Kebutuhan Cetak Anda</span>
+            <span className="text-[#EB8717]">Kebutuhan Cetak Anda</span>
           </h2>
         </div>
 
-        <p className="p-3 mt-2 text-center text-[#676767] text-medium font-light">
-          Kami melayani berbagai kebutuhan digital printing dan advertising <br />untuk usaha, acara, maupun keperluan pribadi.
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#2b2b2b]/80 sm:text-base">
+          Kami melayani berbagai kebutuhan digital printing dan advertising untuk usaha, acara, maupun keperluan pribadi.
         </p>
 
         <div className="reveal-item mt-8 flex flex-col gap-3 lg:h-[26rem] lg:flex-row">
@@ -42,19 +42,19 @@ export default function ServiceShowcase() {
                 onMouseEnter={() => setActive(i)}
                 className={`flex min-w-0 flex-col overflow-hidden rounded-3xl border transition-[flex-grow,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   on
-                    ? "border-[#EB8517] bg-[#EB8517] text-white lg:flex-[3.4]"
-                    : "border-[#F3DFC2] bg-[#FDF0DF] text-[#3B2A14] hover:border-[#EB8517]/60 lg:flex-1"
+                    ? "border-[#EB8717] bg-[#EB8717] text-white lg:flex-[3.4]"
+                    : "border-[#EB8717]/10 bg-[#EB8717]/10 text-[#2b2b2b] hover:border-[#EB8717]/60 lg:flex-1"
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => setActive(i)}
                   aria-expanded={on}
-                  className={`flex w-full items-center gap-4 p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B25E03] ${
+                  className={`flex w-full items-center gap-4 p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#EB8717] ${
                     on ? "lg:flex-none" : "lg:flex-1 lg:flex-col lg:items-start lg:justify-between"
                   }`}
                 >
-                  <span className={`text-xs font-semibold tabular-nums ${on ? "text-white" : "text-[#EB8517]"}`}>
+                  <span className={`text-xs font-semibold tabular-nums ${on ? "text-white" : "text-[#EB8717]"}`}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span
@@ -96,7 +96,7 @@ export default function ServiceShowcase() {
                             <Link
                               key={item}
                               href={`/layanan/${c.value}/${serviceSlug(item)}`}
-                              className="group relative flex min-h-11 items-center overflow-hidden rounded-lg bg-white py-2 pl-5 pr-3 text-xs font-semibold leading-snug text-[#3B2A14] outline-none transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_18px_-10px_rgba(59,42,20,0.7)] focus-visible:ring-2 focus-visible:ring-white active:translate-y-0 motion-reduce:transition-none"
+                              className="group relative flex min-h-11 items-center overflow-hidden rounded-lg bg-white py-2 pl-5 pr-3 text-xs font-semibold leading-snug text-[#2b2b2b] outline-none transition duration-300 hover:ring-2 hover:ring-white hover:shadow-[0_10px_18px_-10px_rgba(59,42,20,0.7)] focus-visible:ring-2 focus-visible:ring-white active:translate-y-0 motion-reduce:transition-none"
                               style={{ "--ink": ink } as CSSProperties}
                             >
                               <span aria-hidden="true" className="absolute inset-y-0 left-0 w-2 bg-[var(--ink)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
@@ -123,9 +123,9 @@ export default function ServiceShowcase() {
           })}
         </div>
 
-        <div className="reveal-item mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl border-1 border-[#EB8517]/50 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
-          <p className="text-lg font-semibold tracking-tight text-[#3B2A14]">
-            Tidak menemukan yang kamu cari ? <span className="text-[#EB8517]">Silahkan hubungi kami</span>
+        <div className="reveal-item mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl border-1 border-[#EB8717]/50 bg-white p-5 sm:flex-row sm:items-center sm:p-5">
+          <p className="text-lg font-semibold tracking-tight text-[#2b2b2b]">
+            Tidak menemukan yang kamu cari ? <span className="text-[#EB8717]">Silahkan hubungi kami</span>
           </p>
           <PillButton
             href={waHref("Halo Sadaya, saya mencari layanan cetak yang belum ada di daftar.")}
