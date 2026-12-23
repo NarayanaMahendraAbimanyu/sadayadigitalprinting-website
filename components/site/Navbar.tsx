@@ -183,7 +183,7 @@ export default function Navbar() {
                 <img
                   src={LOGO_ORANGE}
                   alt="Sadaya Digital Printing & Advertising"
-                  className={`h-11 w-auto transition-[height,opacity] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] sm:h-11 ${S}:h-8 ${S}:opacity-0 ${S}:delay-[250ms]`}
+                  className={`h-11 w-auto transition-[height,opacity] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] sm:h-13 ${S}:h-8 ${S}:opacity-0 ${S}:delay-[250ms]`}
                 />
                 <img
                   src={LOGO_WHITE}

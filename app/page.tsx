@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import ContactForm from "@/components/site/ContactForm";
@@ -23,13 +23,32 @@ export const metadata = {
     "Cetak banner, stiker, kartu nama, sampai branding mobil. Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas.",
 };
 
-const HERO_IMAGES: (string | null)[] = [null, null, null, null, null];
-
 const ADDRESS = "Jl. Kutisari No.24, Kutisari, Kec. Tenggilis Mejoyo, Surabaya, Jawa Timur 60291";
 const MAPS_OPEN = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   `Sadaya Digital Printing, ${ADDRESS}`
 )}`;
-const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
+
+const WALL_CSS = `
+.wall {
+  --fade-y: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
+  --fade-x: linear-gradient(to right, transparent, black 18%, black 82%, transparent);
+  -webkit-mask-image: var(--fade-y), var(--fade-x);
+  mask-image: var(--fade-y), var(--fade-x);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (min-width: 1024px) {
+  .wall { --fade-x: linear-gradient(to right, transparent, black 24%); }
+}
+.wall-track { animation: wall-up var(--speed) linear infinite; }
+.wall-down { animation-direction: reverse; }
+.wall-track { position: relative; }
+.wall-track:hover, .wall-track:focus-within { animation-play-state: paused; z-index: 10; }
+.wall-card { transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
+.wall-card:hover, .wall-card:focus-visible { transform: rotate(10deg) scale(1.14); z-index: 20; }
+@keyframes wall-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (prefers-reduced-motion: reduce) { .wall-track { animation: none; } .wall-card { transition: none; } }
+`;
 
 type GalleryRow = {
   id: number;
@@ -75,11 +94,6 @@ async function ResultGrid() {
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-      <span className="flex items-center gap-1" aria-hidden="true">
-        {CMYK.map((c) => (
-          <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c }} />
-        ))}
-      </span>
       {children}
     </p>
   );
@@ -101,24 +115,89 @@ function DiagArrow({ className }: { className: string }) {
   );
 }
 
-function Slot({ src, className, delay }: { src: string | null; className: string; delay: string }) {
+async function HeroWall() {
+  const rows = (await sql`
+    SELECT id, image_url, title
+    FROM gallery
+    WHERE media_type IS DISTINCT FROM 'video'
+    ORDER BY created_at DESC
+    LIMIT 15
+  `) as unknown as { id: number; image_url: string; title: string }[];
+
+  const resize = (url: string, width: number) =>
+    url.replace("/image/upload/", `/image/upload/f_auto,q_auto,w_${width}/`);
+
+  const photos = rows.length ? rows : [null];
+
+  const columns = [0, 1, 2, 3].map((column) => {
+    const own = photos.filter((_, i) => i % 4 === column);
+    const source = own.length ? own : photos;
+    return Array.from({ length: Math.max(7, source.length) }, (_, i) => source[(i + (own.length ? 0 : column)) % source.length]);
+  });
+
   return (
-    <div
-      className={`hero-float overflow-hidden rounded-2xl border border-[#F3DFC2] bg-white shadow-[0_18px_36px_-24px_rgba(201,111,6,0.5)] ${className}`}
-      style={{ animationDelay: delay }}
-    >
-      {src ? (
-        <img src={src} alt="" className="h-full w-full object-cover" />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-[#FFFCF7] text-[#E8C79A]">
-          <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="18" height="18" rx="3" />
-            <circle cx="9" cy="9" r="2" />
-            <path d="m21 15-5-5L5 21" />
-          </svg>
+    <>
+      <div className="wall relative h-[26rem] overflow-hidden sm:h-[34rem] lg:h-full">
+        <style dangerouslySetInnerHTML={{ __html: WALL_CSS }} />
+        <div className="absolute -inset-x-16 -inset-y-24 grid rotate-[-10deg] grid-cols-4 items-start gap-2 sm:gap-3">
+          {columns.map((items, column) => (
+            <div
+              key={column}
+              className={`wall-track ${column % 2 ? "wall-down" : ""}`}
+              style={{ "--speed": `${[52, 62, 56, 66][column]}s` } as CSSProperties}
+            >
+              {[...items, ...items].map((photo, i) => (
+                <div key={i} className="pb-2 sm:pb-3" aria-hidden={i >= items.length}>
+                  <button
+                    type="button"
+                    popoverTarget={photo ? `foto-${photo.id}` : undefined}
+                    tabIndex={i >= items.length ? -1 : 0}
+                    aria-label={photo ? `Perbesar foto ${photo.title}` : "Sadaya"}
+                    className={`wall-card group relative block w-full cursor-zoom-in rounded-xl border border-[#F3DFC2] bg-white p-1.5 pb-3 shadow-[0_18px_36px_-20px_rgba(201,111,6,0.6)] outline-none focus-visible:ring-4 focus-visible:ring-[#EB8517] ${((i % items.length) + column) % 2 ? "aspect-square" : "aspect-[4/5]"}`}
+                  >
+                    {photo ? (
+                      <img src={resize(photo.image_url, 500)} alt="" className="h-full w-full rounded-lg object-cover" />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center rounded-xl bg-[#FFFCF7] text-sm font-semibold text-[#EB8517]">
+                        Sadaya
+                      </span>
+                    )}
+                    {photo && (
+                      <span className="pointer-events-none absolute inset-x-3 bottom-4 translate-y-2 rounded-xl bg-[#3B2A14] px-3 py-2 text-left text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                        <span className="block truncate text-xs font-semibold">{photo.title}</span>
+                        <span className="block text-[10px] text-[#FFD9A8]">Klik untuk perbesar</span>
+                      </span>
+                    )}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
-      )}
-    </div>
+      </div>
+
+      {rows.map((photo) => (
+        <div
+          key={photo.id}
+          id={`foto-${photo.id}`}
+          popover="auto"
+          className="m-auto max-w-[92vw] rounded-3xl bg-white p-3 shadow-2xl backdrop:bg-[#3B2A14]/80"
+        >
+          <img src={resize(photo.image_url, 1600)} alt={photo.title} loading="lazy" className="max-h-[75svh] min-h-40 min-w-64 max-w-full rounded-2xl object-contain" />
+          <div className="flex items-center justify-between gap-6 px-2 pb-1 pt-3">
+            <p className="text-base font-semibold text-[#3B2A14]">{photo.title}</p>
+            <button
+              type="button"
+              popoverTarget={`foto-${photo.id}`}
+              popoverTargetAction="hide"
+              className="rounded-full bg-[#EB8517] px-5 py-2 text-sm font-semibold text-white hover:bg-[#B25E03]"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      ))}
+    </>
   );
 }
 
@@ -160,7 +239,9 @@ export default function HomePage() {
                 <Eyebrow>Print apapun bisa dan tanpa ribet</Eyebrow>
               </div>
               <h1 className="reveal-item mt-4 text-4xl font-semibold leading-[1.12] tracking-tight text-[#3B2A14] sm:text-5xl lg:text-[56px]">
-                Semua Kebutuhan Cetak,
+                Semua Kebutuhan
+                <br />
+                Cetak,
                 <br />
                 <span className="text-[#EB8517]">Beres Tanpa Ribet!</span>
               </h1>
@@ -200,17 +281,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="reveal-item relative mx-auto grid w-full max-w-md grid-cols-6 grid-rows-6 gap-3 sm:max-w-lg lg:max-w-none">
-              <style>{`
-                @keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-                .hero-float { animation: hero-float 6s ease-in-out infinite; }
-                @media (prefers-reduced-motion: reduce) { .hero-float { animation: none; } }
-              `}</style>
-              <div className="col-span-2 row-span-3 row-start-2"><Slot src={HERO_IMAGES[0]} className="h-full min-h-[8rem]" delay="0s" /></div>
-              <div className="col-span-2 col-start-3 row-span-3 row-start-1"><Slot src={HERO_IMAGES[1]} className="h-full min-h-[8rem]" delay="-1.2s" /></div>
-              <div className="col-span-2 col-start-5 row-span-2 row-start-2"><Slot src={HERO_IMAGES[2]} className="h-full min-h-[6rem]" delay="-2.4s" /></div>
-              <div className="col-span-2 col-start-3 row-span-3 row-start-4"><Slot src={HERO_IMAGES[3]} className="h-full min-h-[8rem]" delay="-3.6s" /></div>
-              <div className="col-span-2 col-start-5 row-span-3 row-start-4"><Slot src={HERO_IMAGES[4]} className="h-full min-h-[8rem]" delay="-4.8s" /></div>
+            <div className="reveal-item -mx-4 sm:-mx-5 lg:-my-16 lg:ml-0 lg:mr-0 lg:h-[calc(100svh-72px)] lg:min-h-[36rem]">
+              <Suspense fallback={<div className="h-[26rem] sm:h-[34rem] lg:h-full" />}>
+                <HeroWall />
+              </Suspense>
             </div>
           </ArticleMotion>
         </section>
@@ -224,7 +298,6 @@ export default function HomePage() {
         <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-5 sm:pt-12">
           <ArticleMotion>
             <div className="reveal-item text-center">
-              <Eyebrow>Galeri</Eyebrow>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
                 Hasil Cetak <span className="text-[#EB8517]">Kami</span>
               </h2>
@@ -251,7 +324,6 @@ export default function HomePage() {
             <div className="reveal-item relative overflow-hidden rounded-[2rem] bg-[#FDF0DF] p-5 sm:p-8 lg:p-12">
               <div className="relative grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
                 <div>
-                  <Eyebrow>Kontak</Eyebrow>
                   <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
                     Hubungi <span className="text-[#EB8517]">Kami</span>
                   </h2>

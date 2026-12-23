@@ -10,8 +10,6 @@ export const metadata = {
     "Banner, stiker, cetak kertas, media cetak lain, hingga signage dan akrilik. Semua kebutuhan digital printing dan advertising ada di Sadaya.",
 };
 
-const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
-
 function CropMark({ className }: { className: string }) {
   return (
     <span
@@ -26,18 +24,6 @@ export default function LayananPage() {
     <main>
       <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
         <ArticleMotion className="mx-auto max-w-6xl px-5 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <p className="reveal-item inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-            <span className="flex items-center gap-1" aria-hidden="true">
-              {CMYK.map((color) => (
-                <span
-                  key={color}
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: color }}
-                />
-              ))}
-            </span>
-            Layanan
-          </p>
           <h1 className="reveal-item mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             Layanan <span className="text-[#EB8517]">Kami</span>
           </h1>

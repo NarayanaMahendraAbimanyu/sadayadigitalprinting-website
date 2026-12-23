@@ -22,8 +22,6 @@ const MAPS_QUERY = encodeURIComponent(`Sadaya Digital Printing, ${ADDRESS}`);
 const MAPS_EMBED = `https://www.google.com/maps?q=${MAPS_QUERY}&output=embed`;
 const MAPS_OPEN = `https://www.google.com/maps/search/?api=1&query=${MAPS_QUERY}`;
 
-const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
-
 const REASONS: { title: string; text: string; icon: ReactNode; tone: "solid" | "soft" }[] = [
   {
     title: "Pengerjaan Cepat",
@@ -74,11 +72,6 @@ function CropMark({ className }: { className: string }) {
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
     <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-      <span className="flex items-center gap-1" aria-hidden="true">
-        {CMYK.map((color) => (
-          <span key={color} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
-        ))}
-      </span>
       {children}
     </p>
   );
@@ -119,11 +112,6 @@ function AboutVisual() {
             priority
           />
         </div>
-        <div className="mt-5 flex overflow-hidden rounded-full border border-[#EADFD0]">
-          {CMYK.map((color) => (
-            <span key={color} className="h-3 flex-1" style={{ backgroundColor: color }} />
-          ))}
-        </div>
         <p className="mt-3 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-[#B25E03]">
           Digital Printing &amp; Advertising
         </p>
@@ -137,9 +125,6 @@ export default function TentangPage() {
     <main>
       <section className="relative overflow-hidden border-b border-[#F3E3CB] bg-[#FDF0DF]">
         <ArticleMotion className="mx-auto max-w-6xl px-5 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          <div className="reveal-item">
-            <Eyebrow>Tentang</Eyebrow>
-          </div>
           <h1 className="reveal-item mt-4 text-4xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-5xl">
             Mengenal <span className="text-[#EB8517]">Sadaya</span>
           </h1>

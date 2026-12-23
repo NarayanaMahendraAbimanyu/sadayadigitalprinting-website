@@ -7,14 +7,23 @@ const STEPS = [
   {
     title: "Ceritakan Kebutuhanmu",
     text: "Hubungi kami lewat WhatsApp atau isi formulir.",
+    dot: "bg-[#00AEEF] text-[#3B2A14]",
+    card: "bg-[#DDF4FD]",
+    icon: "M4 5h16v11H9l-5 4V5zM8 9h8M8 12h5",
   },
   {
     title: "Kami Bantu Pilihkan",
     text: "Bahan dan ukuran yang pas, lengkap dengan penawaran.",
+    dot: "bg-[#EC008C] text-white",
+    card: "bg-[#FDE3F1]",
+    icon: "M3 16 16 3l5 5L8 21l-5-5zM7 12l2 2M10 9l3 3M13 6l2 2",
   },
   {
     title: "Cetak dan Selesai",
     text: "Pesananmu dicetak rapi dan siap diambil.",
+    dot: "bg-[#FFD400] text-[#3B2A14]",
+    card: "bg-[#FFF3B0]",
+    icon: "M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7v-7z",
   },
 ];
 
@@ -54,7 +63,7 @@ export default function HowToOrder() {
 
   return (
     <section ref={root} className="mx-auto max-w-5xl px-5 py-16 sm:py-20">
-      <h2 className="text-center text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
+      <h2 className="text-center text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
         Cara Pesannya
         <br />
         <span className="text-[#EB8517]">Gampang!</span>
@@ -62,22 +71,29 @@ export default function HowToOrder() {
 
       <div className="relative mt-12">
         <svg
-          className="ho-line pointer-events-none absolute left-0 top-0 hidden h-[132px] w-full md:block"
-          viewBox="0 0 600 132"
+          className="ho-line pointer-events-none absolute left-0 top-0 hidden h-[144px] w-full md:block"
+          viewBox="0 0 600 144"
           preserveAspectRatio="none"
           fill="none"
           aria-hidden="true"
         >
+          <defs>
+            <linearGradient id="ho-ink" gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="500" y2="0">
+              <stop offset="0" stopColor="#00AEEF" />
+              <stop offset="0.5" stopColor="#EC008C" />
+              <stop offset="1" stopColor="#FFD400" />
+            </linearGradient>
+          </defs>
           <path
-            d="M100 28 C 190 28, 210 104, 300 104 S 410 28, 500 28"
-            stroke="#EB8517"
-            strokeWidth="4"
+            d="M100 36 C 190 36, 210 112, 300 112 S 410 36, 500 36"
+            stroke="url(#ho-ink)"
+            strokeWidth="10"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
 
-        <ol className="relative grid gap-8 md:grid-cols-3 md:gap-4">
+        <ol className="relative grid gap-6 md:grid-cols-3 md:gap-5">
           {STEPS.map((step, i) => (
             <li
               key={step.title}
@@ -85,14 +101,17 @@ export default function HowToOrder() {
                 i === 1 ? "md:pt-[76px]" : ""
               }`}
             >
-              <span className="ho-dot flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EB8517] text-2xl font-semibold text-white ring-[6px] ring-white">
-                {i + 1}
+              <span className={`ho-dot relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full ring-[6px] ring-[#FFFCF7] ${step.dot}`}>
+                <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={step.icon} />
+                </svg>
+                <span className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-[#3B2A14] text-sm font-semibold text-white">
+                  {i + 1}
+                </span>
               </span>
-              <div className="ho-text md:mt-5">
-                <p className="text-base font-semibold">{step.title}</p>
-                <p className="mt-1 max-w-[240px] text-[13px] leading-relaxed text-[#7A6F65] md:mx-auto">
-                  {step.text}
-                </p>
+              <div className={`ho-text flex-1 rounded-2xl p-5 md:mt-5 md:w-full md:flex-none ${step.card}`}>
+                <p className="text-lg font-semibold leading-snug text-[#3B2A14]">{step.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#4F4338]">{step.text}</p>
               </div>
             </li>
           ))}

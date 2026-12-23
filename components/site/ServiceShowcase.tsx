@@ -1,13 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import PillButton from "@/components/site/PillButton";
 import { CATEGORY_INTRO, SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 
-const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
+const INKS = [
+  { ink: "#00AEEF", hover: "group-hover:text-[#3B2A14] group-focus-visible:text-[#3B2A14]" },
+  { ink: "#EC008C", hover: "group-hover:text-white group-focus-visible:text-white" },
+  { ink: "#FFD400", hover: "group-hover:text-[#3B2A14] group-focus-visible:text-[#3B2A14]" },
+  { ink: "#3B2A14", hover: "group-hover:text-white group-focus-visible:text-white" },
+];
 
 export default function ServiceShowcase() {
   const [active, setActive] = useState(0);
@@ -16,14 +22,6 @@ export default function ServiceShowcase() {
     <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
       <ArticleMotion>
         <div className="reveal-item text-center">
-          <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-            <span className="flex items-center gap-1" aria-hidden="true">
-              {CMYK.map((c) => (
-                <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c }} />
-              ))}
-            </span>
-            Layanan
-          </p>
           <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-[#3B2A14] sm:text-4xl">
             Kami Melayani Berbagai
             <br />
@@ -31,8 +29,9 @@ export default function ServiceShowcase() {
           </h2>
         </div>
 
-        <p className="p-3 mt-2 text-center text-[#676767] text-medium font-light"
-        >Kami melayani berbagai kebutuhan digital printing dan advertising <br />untuk usaha, acara, maupun keperluan pribadi.</p>
+        <p className="p-3 mt-2 text-center text-[#676767] text-medium font-light">
+          Kami melayani berbagai kebutuhan digital printing dan advertising <br />untuk usaha, acara, maupun keperluan pribadi.
+        </p>
 
         <div className="reveal-item mt-8 flex flex-col gap-3 lg:h-[26rem] lg:flex-row">
           {SERVICE_CATEGORIES.map((c, i) => {
@@ -55,11 +54,7 @@ export default function ServiceShowcase() {
                     on ? "lg:flex-none" : "lg:flex-1 lg:flex-col lg:items-start lg:justify-between"
                   }`}
                 >
-                  <span
-                    className={`text-xs font-semibold tabular-nums ${
-                      on ? "text-white" : "text-[#EB8517]"
-                    }`}
-                  >
+                  <span className={`text-xs font-semibold tabular-nums ${on ? "text-white" : "text-[#EB8517]"}`}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span
@@ -70,9 +65,7 @@ export default function ServiceShowcase() {
                     {c.label}
                   </span>
                   <svg
-                    className={`h-4 w-4 shrink-0 transition-transform duration-300 lg:hidden ${
-                      on ? "rotate-180" : ""
-                    }`}
+                    className={`h-4 w-4 shrink-0 transition-transform duration-300 lg:hidden ${on ? "rotate-180" : ""}`}
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -95,32 +88,30 @@ export default function ServiceShowcase() {
                       <p className="max-w-sm text-sm leading-relaxed text-white">
                         {CATEGORY_INTRO[c.value] ?? ""}
                       </p>
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        {c.items.map((item) => (
-                          <Link
-                            key={item}
-                            href={`/layanan/${c.value}/${serviceSlug(item)}`}
-                            className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-[#B25E03] transition-colors hover:bg-[#FDF0DF]"
-                          >
-                            {item}
-                          </Link>
-                        ))}
+
+                      <div className="mt-4 grid grid-cols-2 gap-2 pt-1">
+                        {c.items.map((item, n) => {
+                          const { ink, hover } = INKS[n % INKS.length];
+                          return (
+                            <Link
+                              key={item}
+                              href={`/layanan/${c.value}/${serviceSlug(item)}`}
+                              className="group relative flex min-h-11 items-center overflow-hidden rounded-lg bg-white py-2 pl-5 pr-3 text-xs font-semibold leading-snug text-[#3B2A14] outline-none transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_18px_-10px_rgba(59,42,20,0.7)] focus-visible:ring-2 focus-visible:ring-white active:translate-y-0 motion-reduce:transition-none"
+                              style={{ "--ink": ink } as CSSProperties}
+                            >
+                              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-2 bg-[var(--ink)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
+                              <span className={`relative transition-colors duration-300 ${hover}`}>{item}</span>
+                            </Link>
+                          );
+                        })}
                       </div>
+
                       <Link
                         href={`/layanan#${c.value}`}
                         className="mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-semibold text-white hover:underline"
                       >
                         Lihat semua layanan
-                        <svg
-                          className="h-3.5 w-3.5"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
+                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <path d="M5 12h14M13 6l6 6-6 6" />
                         </svg>
                       </Link>

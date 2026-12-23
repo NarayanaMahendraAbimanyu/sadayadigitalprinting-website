@@ -3,8 +3,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
 
-const CMYK = ["#00AEEF", "#EC008C", "#FFD400", "#EB8517"];
-
 const CSS = `
 @keyframes wu-spin{to{transform:rotate(360deg)}}
 @keyframes wu-streak{0%{transform:translateX(10px);opacity:0}40%{opacity:.8}100%{transform:translateX(-14px);opacity:0}}
@@ -116,14 +114,6 @@ export default function WhyUs() {
       <style>{CSS}</style>
       <ArticleMotion>
         <div className="reveal-item text-center">
-          <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#B25E03]">
-            <span className="flex items-center gap-1" aria-hidden="true">
-              {CMYK.map((c) => (
-                <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: c }} />
-              ))}
-            </span>
-            Keunggulan
-          </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#3B2A14] sm:text-4xl">
             Kenapa milih <span className="text-[#EB8517]">Sadaya?</span>
           </h2>
