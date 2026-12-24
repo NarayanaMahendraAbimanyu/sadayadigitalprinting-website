@@ -50,7 +50,7 @@ function Media({
     return () => observer.disconnect();
   }, []);
 
-  const media = "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none";
+  const media = "h-full w-full object-cover";
 
   return playing ? (
     <video

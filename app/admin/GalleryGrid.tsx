@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CATEGORIES, categoryLabel } from "@/lib/categories";
 import DeleteButton from "./DeleteButton";
 import MediaTile from "./MediaTile";
+import ServiceAssign from "./ServiceAssign";
 
 export type GalleryRow = {
   id: number;
@@ -14,6 +15,7 @@ export type GalleryRow = {
   media_type: "image" | "video";
   orientation: "portrait" | "landscape";
   date: string;
+  service: string | null;
 };
 
 const PAGE_SIZE = 20;
@@ -83,16 +85,22 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
   function changeFilter(value: string) {
     setFilter(value);
     setPage(1);
+    setSelected(new Set());
+    setConfirming(false);
   }
 
   function changeQuery(value: string) {
     setQuery(value);
     setPage(1);
+    setSelected(new Set());
+    setConfirming(false);
   }
 
   function goToPage(next: number) {
     setPage(next);
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setSelected(new Set());
+    setConfirming(false);
   }
 
   function toggle(id: number) {
@@ -353,6 +361,9 @@ export default function GalleryGrid({ items }: { items: GalleryRow[] }) {
                   </div>
                   {!selecting && <DeleteButton id={item.id} title={item.title} />}
                 </div>
+                {!selecting && (
+                  <ServiceAssign id={item.id} category={item.category} service={item.service} />
+                )}
               </article>
             );
           })}

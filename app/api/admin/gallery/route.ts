@@ -3,6 +3,7 @@ import cloudinary from "@/lib/cloudinary";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { CATEGORY_VALUES } from "@/lib/categories";
+import { findService } from "@/lib/services";
 
 export async function POST(request: Request) {
   if (!(await isAdmin())) {
@@ -16,6 +17,8 @@ export async function POST(request: Request) {
     const publicId = String(body?.publicId ?? "");
     const resourceType = body?.resourceType === "video" ? "video" : "image";
     const orientation = body?.orientation === "landscape" ? "landscape" : "portrait";
+    const rawService = String(body?.service ?? "");
+    const service = rawService && findService(category, rawService) ? rawService : null;
 
     if (!title || title.length > 120) {
       return NextResponse.json(
@@ -25,6 +28,9 @@ export async function POST(request: Request) {
     }
     if (!CATEGORY_VALUES.includes(category)) {
       return NextResponse.json({ error: "Kategori tidak valid" }, { status: 400 });
+    }
+    if (rawService && !service) {
+      return NextResponse.json({ error: "Layanan tidak valid" }, { status: 400 });
     }
     if (!publicId.startsWith("sadaya/gallery/")) {
       return NextResponse.json({ error: "File tidak valid" }, { status: 400 });
@@ -45,8 +51,8 @@ export async function POST(request: Request) {
 
     try {
       await sql`
-        INSERT INTO gallery (title, category, image_url, public_id, media_type, orientation)
-        VALUES (${title}, ${category}, ${secureUrl}, ${publicId}, ${resourceType}, ${orientation})
+        INSERT INTO gallery (title, category, service, image_url, public_id, media_type, orientation)
+        VALUES (${title}, ${category}, ${service}, ${secureUrl}, ${publicId}, ${resourceType}, ${orientation})
       `;
     } catch (dbError) {
       await cloudinary.uploader

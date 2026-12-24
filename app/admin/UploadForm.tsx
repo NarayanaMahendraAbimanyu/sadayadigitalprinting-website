@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DragEvent, KeyboardEvent } from "react";
+import type { DragEvent, KeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CATEGORIES } from "@/lib/categories";
+import { SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { compressImage } from "@/lib/compress";
 
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -71,10 +72,7 @@ function sendToCloudinary(
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "POST",
-      `https://api.cloudinary.com/v1_1/${sign.cloudName}/${kind}/upload`
-    );
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${sign.cloudName}/${kind}/upload`);
 
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
@@ -102,6 +100,42 @@ function sendToCloudinary(
     form.append("folder", sign.folder);
     xhr.send(form);
   });
+}
+
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 text-xs font-semibold text-[#3B2A14]">
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#EB8517] text-[11px] text-white">
+        {n}
+      </span>
+      {children}
+    </p>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+        active
+          ? "border-[#EB8517] bg-[#FDF0DF] text-[#B25E03]"
+          : "border-[#E2D4C1] bg-white text-[#5C5148] hover:border-[#EB8517]/60"
+      }`}
+    >
+      {children}
+    </button>
+  );
 }
 
 function OrientationToggle({
@@ -153,10 +187,13 @@ export default function UploadForm() {
   const inputRef = useRef<HTMLInputElement>(null);
   const itemsRef = useRef<Item[]>([]);
   const [items, setItems] = useState<Item[]>([]);
-  const [category, setCategory] = useState<string>(CATEGORIES[0].value);
+  const [category, setCategory] = useState("");
+  const [service, setService] = useState("");
   const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+
+  const serviceItems = SERVICE_CATEGORIES.find((c) => c.value === category)?.items ?? [];
 
   useEffect(() => {
     itemsRef.current = items;
@@ -233,6 +270,11 @@ export default function UploadForm() {
     );
   }
 
+  function pickCategory(value: string) {
+    setCategory(value);
+    setService("");
+  }
+
   function handleDrop(e: DragEvent<HTMLDivElement>) {
     e.preventDefault();
     setDragging(false);
@@ -268,6 +310,7 @@ export default function UploadForm() {
         body: JSON.stringify({
           title: item.title.trim(),
           category,
+          service: service === "umum" ? null : service,
           publicId,
           resourceType: item.kind,
           orientation: item.orientation,
@@ -299,6 +342,14 @@ export default function UploadForm() {
       setMessage({ type: "error", text: "Semua file harus punya judul." });
       return;
     }
+    if (!category) {
+      setMessage({ type: "error", text: "Pilih kategori dulu." });
+      return;
+    }
+    if (!service) {
+      setMessage({ type: "error", text: "Pilih layanan, atau pilih Umum kalau tidak khusus." });
+      return;
+    }
 
     setLoading(true);
     let success = 0;
@@ -314,7 +365,7 @@ export default function UploadForm() {
     });
 
     if (failed === 0) {
-      setMessage({ type: "ok", text: `${success} file berhasil ditambahkan ke galeri.` });
+      setMessage({ type: "ok", text: `${success} file berhasil ditambahkan.` });
     } else {
       setMessage({
         type: "error",
@@ -327,11 +378,11 @@ export default function UploadForm() {
   const pending = items.filter((i) => i.status !== "done").length;
 
   return (
-    <div className="rounded-xl border border-[#EADFD0] bg-white p-5">
+    <div className="rounded-2xl border border-[#EADFD0] bg-white p-4 sm:p-6">
       <h2 className="text-base font-semibold">Tambah foto atau video</h2>
       <p className="mt-0.5 text-xs leading-relaxed text-[#7A6F65]">
-        Bisa banyak file sekaligus (maksimal {MAX_FILES}). Foto otomatis dikecilkan. Video
-        maksimal {MAX_VIDEO_MB} MB per file.
+        Maksimal {MAX_FILES} file sekali upload. Foto otomatis dikecilkan. Video maksimal{" "}
+        {MAX_VIDEO_MB} MB per file.
       </p>
 
       <input
@@ -343,221 +394,248 @@ export default function UploadForm() {
         onChange={(e) => addFiles(e.target.files)}
       />
 
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={handleZoneKey}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={handleDrop}
-        className={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-4 py-8 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-[#E8820C]/30 ${
-          dragging
-            ? "border-[#E8820C] bg-[#FDF0DF]"
-            : "border-[#DCCBB4] bg-[#FBF5EC] hover:border-[#E8820C]/60"
-        }`}
-      >
-        <svg
-          className="h-7 w-7 text-[#E8820C]"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
-          <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-        </svg>
-        <p className="mt-3 text-sm font-medium">Tarik foto atau video ke sini</p>
-        <p className="mt-0.5 text-xs text-[#7A6F65]">
-          atau klik untuk memilih. JPG, PNG, WebP, MP4, MOV, WebM.
-        </p>
-      </div>
-
-      {items.length > 1 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-medium text-[#5C5148]">Atur semua:</span>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => setAllOrientation("portrait")}
-            className="rounded-full border border-[#E2D4C1] bg-white px-3 py-1 font-semibold text-[#5C5148] hover:border-[#EB8517]/60 disabled:opacity-50"
-          >
-            Semua potret
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => setAllOrientation("landscape")}
-            className="rounded-full border border-[#E2D4C1] bg-white px-3 py-1 font-semibold text-[#5C5148] hover:border-[#EB8517]/60 disabled:opacity-50"
-          >
-            Semua lanskap
-          </button>
-        </div>
-      )}
-
-      {items.length > 0 && (
-        <ul data-lenis-prevent className="mt-3 max-h-[380px] space-y-2 overflow-y-auto pr-1">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-start gap-3 rounded-lg border border-[#F1E6D6] bg-[#FDFAF4] p-2"
+      <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-8">
+        <div className="min-w-0 space-y-6">
+          <div>
+            <Step n={1}>Pilih file</Step>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => inputRef.current?.click()}
+              onKeyDown={handleZoneKey}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={handleDrop}
+              className={`mt-3 flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-4 py-8 text-center outline-none transition focus-visible:ring-2 focus-visible:ring-[#E8820C]/30 sm:py-10 ${
+                dragging
+                  ? "border-[#E8820C] bg-[#FDF0DF]"
+                  : "border-[#DCCBB4] bg-[#FBF5EC] hover:border-[#E8820C]/60"
+              }`}
             >
-              <div
-                className={`relative shrink-0 overflow-hidden rounded-md bg-[#F3EADC] ${
-                  item.orientation === "portrait" ? "h-[72px] w-[54px]" : "h-[54px] w-[72px]"
-                }`}
+              <svg
+                className="h-7 w-7 text-[#E8820C]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {item.kind === "video" ? (
-                  <video
-                    src={item.preview}
-                    muted
-                    playsInline
-                    preload="metadata"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <img src={item.preview} alt="" className="h-full w-full object-cover" />
-                )}
-                {item.kind === "video" && (
-                  <span className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#EB8517] text-white">
-                    <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  </span>
-                )}
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+              </svg>
+              <p className="mt-3 text-sm font-medium">Tarik file ke sini</p>
+              <p className="mt-0.5 text-xs text-[#7A6F65]">
+                atau klik untuk memilih. JPG, PNG, WebP, MP4, MOV, WebM.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <Step n={2}>Pilih kategori</Step>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {CATEGORIES.map((c) => (
+                <Chip key={c.value} active={category === c.value} onClick={() => pickCategory(c.value)}>
+                  {c.label}
+                </Chip>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <Step n={3}>Pilih layanan</Step>
+            {category ? (
+              <>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Chip active={service === "umum"} onClick={() => setService("umum")}>
+                    Umum
+                  </Chip>
+                  {serviceItems.map((name) => (
+                    <Chip
+                      key={name}
+                      active={service === serviceSlug(name)}
+                      onClick={() => setService(serviceSlug(name))}
+                    >
+                      {name}
+                    </Chip>
+                  ))}
+                </div>
+                <p className="mt-2 text-[11px] leading-relaxed text-[#A89B8D]">
+                  Foto tampil di Galeri dan di halaman detail layanan yang dipilih. Pilih Umum kalau
+                  tidak khusus untuk satu layanan.
+                </p>
+              </>
+            ) : (
+              <p className="mt-3 rounded-lg bg-[#FBF5EC] px-3 py-2.5 text-xs text-[#A89B8D]">
+                Pilih kategori dulu, lalu pilihan layanannya muncul di sini.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Step n={4}>Periksa dan upload ({items.length})</Step>
+            {items.length > 1 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => setAllOrientation("portrait")}
+                  className="rounded-full border border-[#E2D4C1] bg-white px-3 py-1 font-semibold text-[#5C5148] hover:border-[#EB8517]/60 disabled:opacity-50"
+                >
+                  Semua potret
+                </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => setAllOrientation("landscape")}
+                  className="rounded-full border border-[#E2D4C1] bg-white px-3 py-1 font-semibold text-[#5C5148] hover:border-[#EB8517]/60 disabled:opacity-50"
+                >
+                  Semua lanskap
+                </button>
               </div>
+            )}
+          </div>
 
-              <div className="min-w-0 flex-1">
-                <input
-                  type="text"
-                  value={item.title}
-                  maxLength={120}
-                  disabled={loading}
-                  onChange={(e) => updateItem(item.id, { title: e.target.value })}
-                  aria-label="Judul"
-                  placeholder="Judul"
-                  className="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-medium outline-none transition hover:border-[#E2D4C1] focus:border-[#E8820C] focus:bg-white disabled:opacity-60"
-                />
-
-                <OrientationToggle
-                  value={item.orientation}
-                  disabled={loading}
-                  onChange={(next) => updateItem(item.id, { orientation: next })}
-                />
-
-                {item.status === "uploading" ? (
-                  <div className="px-2 pt-2">
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[#F4ECDF]">
-                      <div
-                        className="h-full rounded-full bg-[#EB8517] transition-[width] duration-200"
-                        style={{ width: `${item.progress}%` }}
-                      />
-                    </div>
-                    <p className="mt-1 text-[11px] tabular-nums text-[#7A6F65]">
-                      Mengupload {item.progress}%
-                    </p>
-                  </div>
-                ) : (
-                  <p
-                    className={`px-2 pt-1.5 text-[11px] ${
-                      item.status === "error" ? "text-[#A32B20]" : "text-[#A89B8D]"
+          {items.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#E2D4C1] bg-[#FDFAF4] px-4 py-10 text-center text-xs text-[#A89B8D]">
+              Belum ada file yang dipilih.
+            </div>
+          ) : (
+            <ul data-lenis-prevent className="max-h-[420px] space-y-2 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-start gap-3 rounded-xl border border-[#F1E6D6] bg-[#FDFAF4] p-2"
+                >
+                  <div
+                    className={`relative shrink-0 overflow-hidden rounded-md bg-[#F3EADC] ${
+                      item.orientation === "portrait" ? "h-[72px] w-[54px]" : "h-[54px] w-[72px]"
                     }`}
                   >
-                    {item.status === "error"
-                      ? item.error
-                      : `${item.kind === "video" ? "Video" : "Foto"} · ${(
-                          item.file.size /
-                          1024 /
-                          1024
-                        ).toFixed(2)} MB`}
-                  </p>
-                )}
-              </div>
+                    {item.kind === "video" ? (
+                      <video
+                        src={item.preview}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img src={item.preview} alt="" className="h-full w-full object-cover" />
+                    )}
+                    {item.kind === "video" && (
+                      <span className="absolute bottom-1 left-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#EB8517] text-white">
+                        <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </span>
+                    )}
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => removeItem(item.id)}
-                disabled={loading}
-                aria-label={`Buang ${item.title}`}
-                className="rounded-md p-1.5 text-[#A89B8D] transition hover:bg-[#FCEBE9] hover:text-[#A32B20] disabled:opacity-40"
-              >
-                <svg
-                  className="h-4 w-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                  <div className="min-w-0 flex-1">
+                    <input
+                      type="text"
+                      value={item.title}
+                      maxLength={120}
+                      disabled={loading}
+                      onChange={(e) => updateItem(item.id, { title: e.target.value })}
+                      aria-label="Judul"
+                      placeholder="Judul"
+                      className="w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-medium outline-none transition hover:border-[#E2D4C1] focus:border-[#E8820C] focus:bg-white disabled:opacity-60"
+                    />
 
-      <fieldset className="mt-5">
-        <legend className="text-xs font-medium text-[#5C5148]">Kategori untuk semua file di atas</legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => {
-            const active = category === c.value;
-            return (
-              <label
-                key={c.value}
-                className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                  active
-                    ? "border-[#E8820C] bg-[#FDF0DF] text-[#B25E03]"
-                    : "border-[#E2D4C1] text-[#5C5148] hover:border-[#E8820C]/60"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="category"
-                  value={c.value}
-                  checked={active}
-                  onChange={() => setCategory(c.value)}
-                  className="sr-only"
-                />
-                {c.label}
-              </label>
-            );
-          })}
+                    <OrientationToggle
+                      value={item.orientation}
+                      disabled={loading}
+                      onChange={(next) => updateItem(item.id, { orientation: next })}
+                    />
+
+                    {item.status === "uploading" ? (
+                      <div className="px-2 pt-2">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-[#F4ECDF]">
+                          <div
+                            className="h-full rounded-full bg-[#EB8517] transition-[width] duration-200"
+                            style={{ width: `${item.progress}%` }}
+                          />
+                        </div>
+                        <p className="mt-1 text-[11px] tabular-nums text-[#7A6F65]">
+                          Mengupload {item.progress}%
+                        </p>
+                      </div>
+                    ) : (
+                      <p
+                        className={`px-2 pt-1.5 text-[11px] ${
+                          item.status === "error" ? "text-[#A32B20]" : "text-[#A89B8D]"
+                        }`}
+                      >
+                        {item.status === "error"
+                          ? item.error
+                          : `${item.kind === "video" ? "Video" : "Foto"} · ${(
+                              item.file.size /
+                              1024 /
+                              1024
+                            ).toFixed(2)} MB`}
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => removeItem(item.id)}
+                    disabled={loading}
+                    aria-label={`Buang ${item.title}`}
+                    className="rounded-md p-1.5 text-[#A89B8D] transition hover:bg-[#FCEBE9] hover:text-[#A32B20] disabled:opacity-40"
+                  >
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {message && (
+            <p
+              role="status"
+              className={`rounded-md px-3 py-2 text-xs font-medium leading-relaxed ${
+                message.type === "ok" ? "bg-[#EAF5EC] text-[#1E6B34]" : "bg-[#FCEBE9] text-[#A32B20]"
+              }`}
+            >
+              {message.text}
+            </p>
+          )}
+
+          <button
+            type="button"
+            onClick={handleUpload}
+            disabled={loading || pending === 0}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#E8820C] py-3 text-sm font-semibold text-white transition hover:bg-[#C96F06] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading && (
+              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
+                <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+            )}
+            {loading ? "Mengupload..." : pending > 0 ? `Upload ${pending} file` : "Upload"}
+          </button>
         </div>
-      </fieldset>
-
-      {message && (
-        <p
-          role="status"
-          className={`mt-4 rounded-md px-3 py-2 text-xs font-medium leading-relaxed ${
-            message.type === "ok" ? "bg-[#EAF5EC] text-[#1E6B34]" : "bg-[#FCEBE9] text-[#A32B20]"
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
-
-      <button
-        type="button"
-        onClick={handleUpload}
-        disabled={loading || pending === 0}
-        className="mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-[#E8820C] py-2.5 text-sm font-semibold text-white transition hover:bg-[#C96F06] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {loading && (
-          <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.3" strokeWidth="3" />
-            <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-          </svg>
-        )}
-        {loading ? "Mengupload..." : pending > 0 ? `Upload ${pending} file` : "Upload"}
-      </button>
+      </div>
     </div>
   );
 }

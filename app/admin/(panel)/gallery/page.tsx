@@ -16,6 +16,7 @@ type DbRow = {
   media_type: string;
   orientation: string;
   created_at: string | Date;
+  service: string | null;
 };
 
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
@@ -29,7 +30,7 @@ async function GalleryContent() {
   if (!(await isAdmin())) redirect("/admin/login");
 
   const rows = (await sql`
-    SELECT id, title, category, image_url, media_type, orientation, created_at
+    SELECT id, title, category, service, image_url, media_type, orientation, created_at
     FROM gallery
     ORDER BY created_at DESC
   `) as unknown as DbRow[];
@@ -38,6 +39,7 @@ async function GalleryContent() {
     id: r.id,
     title: r.title,
     category: r.category,
+    service: r.service,
     image_url: r.image_url,
     media_type: r.media_type === "video" ? "video" : "image",
     orientation: r.orientation === "landscape" ? "landscape" : "portrait",
@@ -45,20 +47,9 @@ async function GalleryContent() {
   }));
 
   return (
-    <div className="mt-10 grid items-start gap-8 xl:grid-cols-[380px_1fr]">
-      <div className="xl:sticky xl:top-8">
-        <UploadForm />
-      </div>
+    <div className="mt-8 space-y-10">
+      <UploadForm />
       <GalleryGrid items={items} />
-    </div>
-  );
-}
-
-function GallerySkeleton() {
-  return (
-    <div className="mt-10 grid gap-8 xl:grid-cols-[380px_1fr]">
-      <Skeleton className="h-[520px]" />
-      <Skeleton className="h-[520px]" />
     </div>
   );
 }
@@ -71,7 +62,7 @@ export default function GalleryPage() {
         title="Galeri hasil cetak"
         description="Foto yang diupload di sini langsung tampil di halaman Galeri website."
       />
-      <Suspense fallback={<GallerySkeleton />}>
+      <Suspense fallback={<Skeleton className="mt-8 h-[520px]" />}>
         <GalleryContent />
       </Suspense>
     </div>
