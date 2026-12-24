@@ -7,16 +7,43 @@ import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import { gsap, useGSAP, revealBatch } from "@/lib/gsap";
 import PillButton from "@/components/site/PillButton";
 
-const INKS = [
-  { line: "border-[#00AEEF]", fill: "bg-[#00AEEF]", arrow: "text-[#00AEEF]", hover: "group-hover:text-[#082B40] group-focus-visible:text-[#082B40]" },
-  { line: "border-[#EC008C]", fill: "bg-[#EC008C]", arrow: "text-[#EC008C]", hover: "group-hover:text-white group-focus-visible:text-white" },
-  { line: "border-[#FFD400]", fill: "bg-[#FFD400]", arrow: "text-[#D4A900]", hover: "group-hover:text-[#082B40] group-focus-visible:text-[#082B40]" },
-];
+const INKS = ["#00AEEF", "#EC008C", "#FFD400"];
+
+function ServiceCard({ name, category }: { name: string; category: string }) {
+  const [missing, setMissing] = useState(false);
+  const src = `/img/layanan/${category}/${serviceSlug(name)}.jpg`;
+
+  return (
+    <Link href={`/layanan/${category}/${serviceSlug(name)}`} className="group block outline-none">
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#EB8717]/10 group-focus-visible:ring-4 group-focus-visible:ring-[#EB8717]">
+        {missing ? (
+          <span className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-[#2b2b2b]/60">
+            Foto segera hadir
+            {process.env.NODE_ENV !== "production" && <span className="break-all text-[10px]">public{src}</span>}
+          </span>
+        ) : (
+          <img
+            ref={(el) => {
+              if (el?.complete && el.naturalWidth === 0) setMissing(true);
+            }}
+            src={src}
+            alt={name}
+            onError={() => setMissing(true)}
+            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+          />
+        )}
+        <span className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-[#EB8717] transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none" />
+      </span>
+      <span className="mt-3 block text-sm font-medium leading-snug transition-colors group-hover:text-[#EB8717] sm:text-base">{name}</span>
+    </Link>
+  );
+}
 
 export default function ServiceCatalog() {
   const root = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -45,48 +72,71 @@ export default function ServiceCatalog() {
     ...SERVICE_CATEGORIES.map((c) => ({ value: c.value, label: c.short, count: c.items.length })),
   ];
 
+  const current = chips.find((chip) => chip.value === filter) ?? chips[0];
+
+  function pick(value: string) {
+    setFilter(value);
+    setOpen(false);
+    const top = root.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 72, behavior: "smooth" });
+  }
+
   return (
-    <div ref={root} className="mx-auto max-w-6xl px-5 py-12 sm:py-16 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-16">
-      <aside className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+    <div ref={root} className="mx-auto max-w-6xl px-5 pb-16 pt-6 text-[#2b2b2b] lg:grid lg:grid-cols-[15rem_1fr] lg:gap-14 lg:pt-16">
+      <aside className="sticky top-[72px] z-20 -mx-5 min-w-0 bg-white px-5 py-3 lg:top-28 lg:mx-0 lg:self-start lg:p-0">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari layanan..."
           aria-label="Cari layanan"
-          className="w-full border-b-1 border-black/20 bg-transparent py-3 text-base text-black outline-none transition-colors placeholder:text-black/30 focus:border-black"
+          className="w-full border-b border-[#2b2b2b]/20 bg-transparent py-2.5 text-base outline-none transition-colors placeholder:text-[#2b2b2b]/40 focus:border-[#EB8717]"
         />
 
-        <div className="mt-5 flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
-          {chips.map((chip) => {
-            const active = filter === chip.value;
-            return (
-              <button
-                key={chip.value}
-                type="button"
-                onClick={() => setFilter(chip.value)}
-                aria-pressed={active}
-                className={`flex shrink-0 items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#EB8717] ${
-                  active ? "bg-[#EB8717] text-white font-semibold" : "text-black/50 hover:bg-[#EB8717]/10 font-normal"
-                }`}
-              >
-                {chip.label}
-                <span className="text-xs tabular-nums">{chip.count}</span>
-              </button>
-            );
-          })}
+        <div className="relative mt-3 lg:mt-5">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="flex w-full items-center justify-between rounded-xl border border-[#2b2b2b]/15 px-4 py-3 text-sm font-medium lg:hidden"
+          >
+            {current.label} ({current.count})
+            <svg className={`h-4 w-4 text-[#EB8717] transition-transform ${open ? "rotate-180" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          <div className={`${open ? "flex" : "hidden"} absolute inset-x-0 top-full z-30 mt-2 flex-col gap-1 rounded-xl border border-[#2b2b2b]/10 bg-white p-2 shadow-xl lg:static lg:mt-0 lg:flex lg:border-0 lg:p-0 lg:shadow-none`}>
+            {chips.map((chip) => {
+              const active = filter === chip.value;
+              return (
+                <button
+                  key={chip.value}
+                  type="button"
+                  onClick={() => pick(chip.value)}
+                  aria-pressed={active}
+                  className={`flex items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#EB8717] ${
+                    active ? "bg-[#EB8717] font-medium text-white" : "hover:bg-[#EB8717]/10"
+                  }`}
+                >
+                  {chip.label}
+                  <span className="text-xs tabular-nums">{chip.count}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <p className="mt-4 text-sm text-black/50 font-normal" aria-live="polite">
+        <p className="mt-4 hidden text-xs text-[#2b2b2b]/60 lg:block" aria-live="polite">
           {isDefault ? `Menampilkan semua layanan (${allTotal})` : `Menampilkan ${total} layanan`}
         </p>
       </aside>
 
-      <div className="mt-10 min-w-0 lg:mt-0">
+      <div className="mt-8 min-w-0 lg:mt-0">
         {groups.length === 0 ? (
           <div className="reveal-item flex flex-col items-center rounded-2xl bg-[#EB8717]/10 px-6 py-16 text-center">
-            <p className="text-lg font-semibold text-[#464646]">Layanan tidak ditemukan</p>
-            <p className="mt-1 text-sm text-[#464646]">Coba kata lain, atau tanyakan langsung ke kami.</p>
+            <p className="text-lg font-medium">Layanan tidak ditemukan</p>
+            <p className="mt-1 text-sm">Coba kata lain, atau tanyakan langsung ke kami.</p>
             <PillButton
               href={waHref(`Halo Sadaya, saya mencari layanan "${query.trim()}".`)}
               external={hasWhatsApp}
@@ -99,31 +149,21 @@ export default function ServiceCatalog() {
           groups.map((group) => {
             const ink = INKS[SERVICE_CATEGORIES.findIndex((c) => c.value === group.value) % INKS.length];
             return (
-            <section key={group.value} id={group.value} className="mb-16 scroll-mt-28 last:mb-0">
-              <div className={`reveal-item border-b-4 pb-4 ${ink.line}`}>
-                <h2 className="text-2xl font-semibold tracking-tight text-[#3c3c3c] sm:text-3xl">{group.label}</h2>
-                <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-black/60">{CATEGORY_INTRO[group.value] ?? ""}</p>
-              </div>
+              <section key={group.value} id={group.value} className="mb-20 scroll-mt-48 last:mb-0 lg:scroll-mt-28">
+                <div className="reveal-item">
+                  <span aria-hidden="true" className="block h-1.5 w-14 rounded-full" style={{ backgroundColor: ink }} />
+                  <h2 className="mt-3 text-2xl font-medium tracking-tight sm:text-3xl">{group.label}</h2>
+                  <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-[#2b2b2b]/70">{CATEGORY_INTRO[group.value] ?? ""}</p>
+                </div>
 
-              <ul className="grid sm:grid-cols-2 sm:gap-x-8">
-                {group.items.map((name) => (
-                  <li key={name} className="reveal-item border-b border-[#E3EDF3]">
-                    <Link
-                      href={`/layanan/${group.value}/${serviceSlug(name)}`}
-                      className="group relative flex min-h-[72px] items-center justify-between gap-4 overflow-hidden px-3 py-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#14405C]"
-                    >
-                      <span aria-hidden="true" className={`${ink.fill} absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none`} />
-                      <span className={`${ink.hover} relative text-lg font-medium leading-snug text-[#3c3c3c] transition-colors duration-300`}>
-                        {name}
-                      </span>
-                      <svg className={`${ink.arrow} ${ink.hover} relative h-5 w-5 shrink-0 transition duration-300 group-hover:translate-x-1 motion-reduce:transition-none`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 md:grid-cols-3 xl:grid-cols-4">
+                  {group.items.map((name) => (
+                    <li key={name} className="reveal-item">
+                      <ServiceCard name={name} category={group.value} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
             );
           })
         )}

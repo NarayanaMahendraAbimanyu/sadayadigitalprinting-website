@@ -136,14 +136,14 @@ export default function BentoGrid({
 
   rows.forEach((row) => {
     const sum = row.reduce((total, i) => total + ratios[i], 0);
-    const share = Math.max(sum, target * 0.6);
+    const share = Math.max(sum, target);
     row.forEach((i) => {
       widths[i] = `calc((100% - ${GAP * (row.length - 1)}px) * ${ratios[i] / share} - 0.5px)`;
     });
   });
 
   return (
-    <div ref={box} className="flex flex-wrap items-start justify-center" style={{ columnGap: GAP, rowGap: GAP * 2 }}>
+    <div ref={box} className="flex flex-wrap items-start justify-start" style={{ columnGap: GAP, rowGap: GAP * 2 }}>
       {placed.map(({ item }, index) => {
         const cls = "reveal-item group block min-w-0 text-left outline-none";
 
@@ -172,10 +172,10 @@ export default function BentoGrid({
               <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-[#EB8717] transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
             </span>
 
-            <span className="mt-2.5 block truncate text-xs font-semibold text-[#3c3c3c] transition-colors group-hover:text-[#EB8717] sm:text-sm">
+            <span className="mt-2.5 block truncate text-xs font-medium text-[#2b2b2b] transition-colors group-hover:text-[#EB8717] sm:text-sm">
               {item.title}
             </span>
-            <span className="block truncate text-[11px] text-[#3c3c3c]/70 sm:text-xs">
+            <span className="block truncate text-[11px] text-[#2b2b2b]/70 sm:text-xs">
               {categoryLabel(item.category)}
             </span>
           </>

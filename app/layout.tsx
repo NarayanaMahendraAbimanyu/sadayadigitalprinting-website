@@ -1,24 +1,18 @@
-import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
+  weight: ["400", "500"],
   variable: "--font-poppins",
+  display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Sadaya Digital Printing",
-  description:
-    "Digital printing dan advertising untuk usaha, acara, maupun keperluan pribadi.",
-};
-
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id" className={`${poppins.variable} h-full antialiased`}>
-      <body className={`${poppins.className} min-h-full flex flex-col`}>{children}</body>
+    <html lang="id" className={poppins.variable}>
+      <body>{children}</body>
     </html>
   );
 }

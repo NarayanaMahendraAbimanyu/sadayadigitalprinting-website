@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import BentoGrid from "@/components/site/BentoGrid";
 import { categoryLabel } from "@/lib/categories";
 import { cloudFit } from "@/lib/media";
+import type { Placed, Slot } from "@/lib/bento";
 import { gsap, useGSAP, revealBatch } from "@/lib/gsap";
 
 export type ShowcaseItem = {
@@ -31,92 +33,11 @@ function fullImage(url: string): string {
     : url;
 }
 
-function Icon({ d, className = "h-5 w-5" }: { d: string; className?: string }) {
+function Icon({ d }: { d: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
     </svg>
-  );
-}
-
-function useColumnCount(): number {
-  const [count, setCount] = useState(2);
-
-  useEffect(() => {
-    const update = () => {
-      const w = window.innerWidth;
-      setCount(w >= 1024 ? 4 : w >= 640 ? 3 : 2);
-    };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  return count;
-}
-
-function distribute(items: ShowcaseItem[], columns: number): number[][] {
-  const cols: number[][] = Array.from({ length: columns }, () => []);
-  const heights = new Array<number>(columns).fill(0);
-
-  items.forEach((item, index) => {
-    let target = 0;
-    for (let c = 1; c < columns; c++) {
-      if (heights[c] < heights[target]) target = c;
-    }
-    cols[target].push(index);
-    heights[target] += item.landscape ? 0.75 : 1.333;
-  });
-
-  return cols;
-}
-
-function AutoVideo({ src, poster, alt }: { src: string; poster: string; alt: string }) {
-  const ref = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            el.play().catch(() => {});
-          } else {
-            el.pause();
-            el.currentTime = 0;
-          }
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-label={alt}
-      className="h-full w-full object-cover"
-    />
   );
 }
 
@@ -126,7 +47,7 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(STEP);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const columns = useColumnCount();
+  const [menu, setMenu] = useState(false);
 
   const counts = useMemo(() => {
     const map: Record<string, number> = { all: items.length };
@@ -144,15 +65,15 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
   }, [items, filter, query]);
 
   const visible = useMemo(() => filtered.slice(0, shown), [filtered, shown]);
+  const placed = useMemo<Placed[]>(() => visible.map((item) => ({ item, slot: "big" as Slot })), [visible]);
   const hasMore = filtered.length > shown;
-  const layout = useMemo(() => distribute(visible, columns), [visible, columns]);
 
   useGSAP(
     () => {
       if (!root.current) return;
       revealBatch(gsap.utils.toArray<HTMLElement>(".reveal-item", root.current));
     },
-    { scope: root, dependencies: [filter, query, shown, columns], revertOnUpdate: true }
+    { scope: root, dependencies: [filter, query, shown], revertOnUpdate: true }
   );
 
   useEffect(() => {
@@ -175,6 +96,7 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
 
   function pickFilter(value: string) {
     setFilter(value);
+    setMenu(false);
     setShown(STEP);
     setOpenIndex(null);
   }
@@ -185,248 +107,143 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
     setOpenIndex(null);
   }
 
+  const current = CHIPS.find((chip) => chip.value === filter) ?? CHIPS[0];
   const active = openIndex !== null ? visible[openIndex] : null;
+  const arrow =
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#2b2b2b]/20 bg-white text-[#2b2b2b] transition-colors hover:border-[#EB8717] hover:bg-[#EB8717] hover:text-white disabled:pointer-events-none disabled:opacity-30";
 
   return (
-    <div ref={root} className="mx-auto max-w-6xl overflow-x-clip px-4 pb-6 pt-8 sm:px-5 sm:pt-12">
-      <div className="flex flex-wrap justify-center gap-2">
-        {CHIPS.map((chip) => {
-          const isActive = filter === chip.value;
-          const count = counts[chip.value] ?? 0;
-          const empty = count === 0 && chip.value !== "all";
-          return (
-            <button
-              key={chip.value}
-              type="button"
-              onClick={() => pickFilter(chip.value)}
-              aria-pressed={isActive}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:py-2 sm:text-sm ${
-                isActive
-                  ? "border-[#EB8517] bg-[#EB8517] text-white"
-                  : empty
-                  ? "border-[#EFE6D8] bg-white/60 text-[#A89B8D] hover:border-[#EB8517]/50"
-                  : "border-[#E5D8C4] bg-white text-[#3B332D] hover:border-[#EB8517] hover:text-[#EB8517]"
-              }`}
-            >
-              {chip.label}
-              <span
-                className={`ml-1.5 text-[11px] tabular-nums sm:text-xs ${
-                  isActive ? "text-white/80" : "text-[#A89B8D]"
-                }`}
-              >
-                {count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <div ref={root} className="mx-auto max-w-6xl px-4 pb-12 pt-6 text-[#2b2b2b] sm:px-5 sm:pt-10">
+      <div className="sticky top-[72px] z-20 -mx-4 mb-6 bg-white px-4 py-3 sm:-mx-5 sm:px-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <p className="text-2xl font-medium tracking-tight" aria-live="polite">
+            {filtered.length} hasil cetak
+          </p>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => pickQuery(e.target.value)}
+            placeholder="Cari hasil cetak..."
+            aria-label="Cari hasil cetak"
+            className="w-full rounded-xl border border-[#2b2b2b]/15 px-4 py-2.5 text-sm outline-none transition placeholder:text-[#2b2b2b]/40 focus:border-[#EB8717] focus:ring-2 focus:ring-[#EB8717]/20 md:w-80"
+          />
+        </div>
 
-      <div className="relative mx-auto mt-5 w-full max-w-md">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => pickQuery(e.target.value)}
-          placeholder="Cari hasil cetak..."
-          aria-label="Cari hasil cetak"
-          className="w-full rounded-full border border-[#E5D8C4] bg-white py-3 pl-5 pr-14 text-sm outline-none transition placeholder:text-[#A89B8D] focus:border-[#EB8517] focus:ring-2 focus:ring-[#EB8517]/20 [&::-webkit-search-cancel-button]:appearance-none"
-        />
-        <span className="pointer-events-none absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#EB8517] text-white">
-          <svg
-            className="h-4 w-4"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            aria-hidden="true"
+        <div className="relative mt-3">
+          <button
+            type="button"
+            onClick={() => setMenu((v) => !v)}
+            aria-expanded={menu}
+            className="flex w-full items-center justify-between rounded-xl border border-[#2b2b2b]/15 px-4 py-2.5 text-sm font-medium md:hidden"
           >
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
-        </span>
+            {current.label} ({counts[current.value] ?? 0})
+            <span className={`text-[#EB8717] transition-transform ${menu ? "rotate-90" : "-rotate-90"}`}>
+              <Icon d="m15 6-6 6 6 6" />
+            </span>
+          </button>
+
+          <div className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full z-30 mt-2 flex-col gap-1 rounded-xl border border-[#2b2b2b]/10 bg-white p-2 shadow-xl md:static md:mt-0 md:flex md:flex-row md:flex-wrap md:gap-2 md:border-0 md:p-0 md:shadow-none`}>
+            {CHIPS.map((chip) => {
+              const isActive = filter === chip.value;
+              return (
+                <button
+                  key={chip.value}
+                  type="button"
+                  onClick={() => pickFilter(chip.value)}
+                  aria-pressed={isActive}
+                  className={`flex items-center justify-between gap-2 rounded-lg px-4 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#EB8717] ${
+                    isActive ? "bg-[#EB8717] font-medium text-white" : "hover:bg-[#EB8717]/10 md:bg-[#EB8717]/5"
+                  }`}
+                >
+                  {chip.label}
+                  <span className="text-xs tabular-nums">{counts[chip.value] ?? 0}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      <p className="mt-8 text-sm text-[#7A6F65]" aria-live="polite">
-        {filter === "all" && query.trim() === ""
-          ? `Menampilkan semua hasil cetak (${items.length})`
-          : `Menampilkan ${filtered.length} hasil cetak`}
-      </p>
-
-      {items.length === 0 ? (
-        <div className="reveal-item mt-6 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-20 text-center">
-          <p className="text-base font-semibold text-[#3B2A14]">Galeri segera hadir</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-[#7A6F65]">
-            Hasil cetak terbaik kami akan ditampilkan di sini.
+      {filtered.length === 0 ? (
+        <div className="reveal-item rounded-2xl bg-[#EB8717]/10 px-6 py-20 text-center">
+          <p className="text-lg font-medium">{items.length === 0 ? "Galeri segera hadir" : "Tidak ada yang cocok"}</p>
+          <p className="mt-1 text-sm">
+            {items.length === 0 ? "Hasil cetak terbaik kami akan ditampilkan di sini." : "Coba kategori atau kata lain."}
           </p>
         </div>
-      ) : filtered.length === 0 ? (
-        <div className="reveal-item mt-6 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center">
-          <p className="text-base font-semibold text-[#3B2A14]">Tidak ada yang cocok</p>
-          <p className="mt-1 text-sm text-[#7A6F65]">Coba kategori atau kata lain.</p>
-        </div>
       ) : (
-        <div className="mt-5 flex items-start gap-3 sm:gap-4">
-          {layout.map((column, c) => (
-            <div key={c} className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4">
-              {column.map((index) => {
-                const item = visible[index];
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setOpenIndex(index)}
-                    aria-label={`Lihat ${item.title}`}
-                    className="reveal-item group relative block w-full overflow-hidden rounded-2xl border border-[#EADFD0] bg-[#F3EADC] text-left outline-none transition-colors hover:border-[#EB8517]/70 focus-visible:ring-2 focus-visible:ring-[#EB8517]"
-                  >
-                    <div className={item.landscape ? "aspect-[4/3]" : "aspect-[3/4]"}>
-                      {item.video ? (
-                        <AutoVideo
-                          src={item.url}
-                          poster={cloudFit(
-                            item.url,
-                            item.landscape ? 640 : 480,
-                            item.landscape ? 480 : 640
-                          )}
-                          alt={item.title}
-                        />
-                      ) : (
-                        <img
-                          src={cloudFit(
-                            item.url,
-                            item.landscape ? 640 : 480,
-                            item.landscape ? 480 : 640
-                          )}
-                          alt={item.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                        />
-                      )}
-                    </div>
-
-                    {item.video && (
-                      <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#EB8517] text-white shadow-sm sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8">
-                        <svg
-                          className="h-3 w-3 sm:h-3.5 sm:w-3.5"
-                          viewBox="0 0 24 24"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        >
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      </span>
-                    )}
-
-                    <span className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-between gap-2 rounded-xl bg-white/95 px-2.5 py-1.5 shadow-sm sm:inset-x-2.5 sm:bottom-2.5 sm:px-3 sm:py-2">
-                      <span className="min-w-0">
-                        <span className="block truncate text-[11px] font-semibold text-[#3B2A14] sm:text-xs">
-                          {item.title}
-                        </span>
-                        <span className="block truncate text-[10px] text-[#B25E03] sm:text-[11px]">
-                          {categoryLabel(item.category)}
-                        </span>
-                      </span>
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EB8517] text-white transition-transform duration-300 group-hover:scale-110 sm:h-6 sm:w-6">
-                        <Icon d="M5 12h14M13 6l6 6-6 6" className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+        <BentoGrid placed={placed} onOpen={setOpenIndex} autoplay />
       )}
 
       {hasMore && (
-        <div className="mt-8 flex flex-col items-center gap-2">
+        <div className="mt-12 flex flex-col items-center gap-3">
+          <div className="h-1 w-48 overflow-hidden rounded-full bg-[#EB8717]/15">
+            <div className="h-full bg-[#EB8717] transition-[width] duration-500" style={{ width: `${(visible.length / filtered.length) * 100}%` }} />
+          </div>
+          <p className="text-xs tabular-nums">
+            {visible.length} dari {filtered.length}
+          </p>
           <button
             type="button"
             onClick={() => setShown((n) => n + STEP)}
-            className="rounded-full bg-[#EB8517] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#D9780F] active:scale-[0.97]"
+            className="rounded-full bg-[#EB8717] px-8 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
           >
             Muat Lebih Banyak
           </button>
-          <p className="text-xs tabular-nums text-[#8C7B66]">
-            {visible.length} dari {filtered.length}
-          </p>
         </div>
       )}
 
-      {active && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={active.title}
-          onClick={() => setOpenIndex(null)}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FDF0DF]/95 p-4 backdrop-blur-sm"
-        >
-          <button
-            type="button"
-            onClick={() => setOpenIndex(null)}
-            aria-label="Tutup"
-            className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-[#EBDCC6] bg-white text-[#EB8517] shadow-sm transition-colors hover:bg-[#EB8517] hover:text-white sm:right-4 sm:top-4"
-          >
-            <Icon d="M6 6l12 12M18 6 6 18" />
-          </button>
-
-          {openIndex !== null && openIndex > 0 && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenIndex(openIndex - 1);
-              }}
-              aria-label="Sebelumnya"
-              className="absolute left-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#EBDCC6] bg-white text-[#EB8517] shadow-sm transition-colors hover:bg-[#EB8517] hover:text-white sm:left-6 sm:h-11 sm:w-11"
-            >
-              <Icon d="m15 6-6 6 6 6" />
-            </button>
-          )}
-          {openIndex !== null && openIndex < visible.length - 1 && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenIndex(openIndex + 1);
-              }}
-              aria-label="Berikutnya"
-              className="absolute right-2 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#EBDCC6] bg-white text-[#EB8517] shadow-sm transition-colors hover:bg-[#EB8517] hover:text-white sm:right-6 sm:h-11 sm:w-11"
-            >
-              <Icon d="m9 6 6 6-6 6" />
-            </button>
-          )}
-
-          {active.video ? (
-            <video
-              key={active.id}
-              src={active.url}
-              controls
-              autoPlay
-              loop
-              playsInline
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[76dvh] max-w-full rounded-2xl border border-[#EBDCC6] bg-white shadow-[0_24px_50px_-24px_rgba(201,111,6,0.5)]"
-            />
-          ) : (
-            <img
-              key={active.id}
-              src={fullImage(active.url)}
-              alt={active.title}
-              onClick={(e) => e.stopPropagation()}
-              className="max-h-[76dvh] max-w-full rounded-2xl border border-[#EBDCC6] bg-white object-contain shadow-[0_24px_50px_-24px_rgba(201,111,6,0.5)]"
-            />
-          )}
-
-          <div className="mt-4 px-10 text-center" onClick={(e) => e.stopPropagation()}>
-            <p className="text-sm font-semibold text-[#3B2A14]">{active.title}</p>
-            <p className="mt-0.5 text-xs text-[#B25E03]">
-              {categoryLabel(active.category)}
-              {openIndex !== null && (
-                <span className="ml-2 tabular-nums text-[#A89B8D]">
+      {active && openIndex !== null && (
+        <div role="dialog" aria-modal="true" aria-label={active.title} className="fixed inset-0 z-50 flex flex-col bg-white">
+          <div className="flex items-center justify-between gap-4 border-b border-[#2b2b2b]/10 px-4 py-3 sm:px-6">
+            <div className="min-w-0">
+              <p className="truncate text-base font-medium">{active.title}</p>
+              <p className="text-xs">
+                <span className="font-medium text-[#EB8717]">{categoryLabel(active.category)}</span>
+                <span className="ml-3 tabular-nums">
                   {openIndex + 1} / {visible.length}
                 </span>
+              </p>
+            </div>
+            <button type="button" onClick={() => setOpenIndex(null)} aria-label="Tutup" className={arrow}>
+              <Icon d="M6 6l12 12M18 6 6 18" />
+            </button>
+          </div>
+
+          <div className="flex min-h-0 flex-1 items-center gap-2 bg-[#EB8717]/5 p-3 sm:gap-4 sm:p-6">
+            <button type="button" onClick={() => setOpenIndex(openIndex - 1)} disabled={openIndex === 0} aria-label="Sebelumnya" className={arrow}>
+              <Icon d="m15 6-6 6 6 6" />
+            </button>
+            <div className="flex h-full min-w-0 flex-1 items-center justify-center">
+              {active.video ? (
+                <video key={active.id} src={active.url} controls autoPlay loop playsInline className="max-h-full max-w-full rounded-xl" />
+              ) : (
+                <img key={active.id} src={fullImage(active.url)} alt={active.title} className="max-h-full max-w-full rounded-xl object-contain" />
               )}
-            </p>
+            </div>
+            <button type="button" onClick={() => setOpenIndex(openIndex + 1)} disabled={openIndex === visible.length - 1} aria-label="Berikutnya" className={arrow}>
+              <Icon d="m9 6 6 6-6 6" />
+            </button>
+          </div>
+
+          <div className="flex overflow-x-auto border-t border-[#2b2b2b]/10 px-4 py-3">
+            <div className="mx-auto flex gap-2">
+              {visible.map((item, i) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setOpenIndex(i)}
+                  aria-label={`Lihat ${item.title}`}
+                  aria-current={i === openIndex}
+                  ref={i === openIndex ? (el) => el?.scrollIntoView({ block: "nearest", inline: "center" }) : undefined}
+                  className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-[#EB8717]/10 transition-opacity ${
+                    i === openIndex ? "border-[#EB8717]" : "border-transparent opacity-50 hover:opacity-100"
+                  }`}
+                >
+                  <img src={cloudFit(item.url, 120, 120)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
