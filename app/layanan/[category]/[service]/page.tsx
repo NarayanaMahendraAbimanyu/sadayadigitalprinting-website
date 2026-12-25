@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import HowToOrder from "@/components/site/HowToOrder";
+import HasilCetak from "@/components/site/HasilCetak";
 import { CATEGORY_INTRO, SERVICE_CATEGORIES, findService, serviceSlug } from "@/lib/services";
 import { waHref } from "@/lib/whatsapp";
 import { connection } from "next/server";
@@ -23,29 +24,10 @@ async function ServiceResults({ category, service, item }: { category: string; s
     FROM gallery
     WHERE category = ${category} AND service = ${service}
     ORDER BY created_at DESC
-    LIMIT 24
+    LIMIT 3
   `) as unknown as { id: number; title: string; image_url: string; media_type: string }[];
 
-  return (
-    <section className="mx-auto max-w-6xl px-5 pb-16 pt-6">
-      <h2 className="border-t border-[#2b2b2b]/10 pt-10 text-2xl font-medium tracking-tight sm:text-3xl">
-        Hasil cetak <span className="text-[#EB8717]">{item}</span>
-      </h2>
-      {rows.length ? (
-        <div className="mt-6 columns-2 gap-3 md:columns-3">
-          {rows.map((r) =>
-            r.media_type === "video" ? (
-              <video key={r.id} src={r.image_url} controls playsInline preload="metadata" aria-label={r.title} className="mb-3 w-full break-inside-avoid rounded-2xl" />
-            ) : (
-              <img key={r.id} src={r.image_url} alt={r.title} loading="lazy" className="mb-3 w-full break-inside-avoid rounded-2xl bg-[#EB8717]/10" />
-            )
-          )}
-        </div>
-      ) : (
-        <p className="mt-6 rounded-2xl bg-[#EB8717]/10 px-6 py-14 text-center text-sm">Hasil cetak {item} segera hadir</p>
-      )}
-    </section>
-  );
+  return <HasilCetak items={rows} name={item} />;
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
