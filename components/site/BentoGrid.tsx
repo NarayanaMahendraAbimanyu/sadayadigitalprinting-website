@@ -79,8 +79,9 @@ function Media({
   );
 }
 
-function buildRows(ratios: number[], width: number) {
-  const target = width / (width < 640 ? 210 : 330);
+function buildRows(ratios: number[], width: number, compact: boolean) {
+  const height = width < 640 ? (compact ? 150 : 210) : compact ? 230 : 330;
+  const target = width / height;
   const rows: number[][] = [];
   let row: number[] = [];
   let sum = 0;
@@ -108,11 +109,13 @@ export default function BentoGrid({
   href,
   onOpen,
   autoplay = false,
+  compact = false,
 }: {
   placed: Placed[];
   href?: string;
   onOpen?: (index: number) => void;
   autoplay?: boolean;
+  compact?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1150);
@@ -130,8 +133,11 @@ export default function BentoGrid({
     setKnown((prev) => (prev[url] === ratio ? prev : { ...prev, [url]: ratio }));
   }, []);
 
-  const ratios = placed.map(({ item }) => known[item.url] ?? (item.landscape ? 1.5 : 0.75));
-  const { rows, target } = buildRows(ratios, width);
+  const ratios = placed.map(({ item }) => {
+    const ratio = known[item.url] ?? (item.landscape ? 1.5 : 0.75);
+    return ratio;
+  });
+  const { rows, target } = buildRows(ratios, width, compact);
   const widths: string[] = [];
 
   rows.forEach((row) => {
@@ -143,7 +149,7 @@ export default function BentoGrid({
   });
 
   return (
-    <div ref={box} className="flex flex-wrap items-start justify-start" style={{ columnGap: GAP, rowGap: GAP * 2 }}>
+    <div ref={box} className={`flex flex-wrap items-start justify-start ${compact ? "[&_img]:object-contain [&_video]:object-contain" : ""}`} style={{ columnGap: GAP, rowGap: GAP * 2 }}>
       {placed.map(({ item }, index) => {
         const cls = "reveal-item group block min-w-0 text-left outline-none";
 

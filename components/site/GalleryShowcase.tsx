@@ -45,7 +45,7 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
   const root = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [shown, setShown] = useState(STEP);
+  const [page, setPage] = useState(1);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const [menu, setMenu] = useState(false);
 
@@ -64,16 +64,17 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
     );
   }, [items, filter, query]);
 
-  const visible = useMemo(() => filtered.slice(0, shown), [filtered, shown]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / STEP));
+  const currentPage = Math.min(page, totalPages);
+  const visible = useMemo(() => filtered.slice((currentPage - 1) * STEP, currentPage * STEP), [filtered, currentPage]);
   const placed = useMemo<Placed[]>(() => visible.map((item) => ({ item, slot: "big" as Slot })), [visible]);
-  const hasMore = filtered.length > shown;
 
   useGSAP(
     () => {
       if (!root.current) return;
       revealBatch(gsap.utils.toArray<HTMLElement>(".reveal-item", root.current));
     },
-    { scope: root, dependencies: [filter, query, shown], revertOnUpdate: true }
+    { scope: root, dependencies: [filter, query, currentPage], revertOnUpdate: true }
   );
 
   useEffect(() => {
@@ -97,16 +98,25 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
   function pickFilter(value: string) {
     setFilter(value);
     setMenu(false);
-    setShown(STEP);
+    setPage(1);
     setOpenIndex(null);
   }
 
   function pickQuery(value: string) {
     setQuery(value);
-    setShown(STEP);
+    setPage(1);
     setOpenIndex(null);
   }
 
+  function goToPage(next: number) {
+    setPage(next);
+    setOpenIndex(null);
+    const top = root.current?.getBoundingClientRect().top ?? 0;
+    window.scrollTo({ top: window.scrollY + top - 72, behavior: "smooth" });
+  }
+
+  const pageButton =
+    "flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-medium tabular-nums outline-none transition hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-[#EB8717]/30 disabled:pointer-events-none disabled:opacity-30 motion-reduce:transition-none";
   const current = CHIPS.find((chip) => chip.value === filter) ?? CHIPS[0];
   const active = openIndex !== null ? visible[openIndex] : null;
   const arrow =
@@ -172,25 +182,34 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
           </p>
         </div>
       ) : (
-        <BentoGrid placed={placed} onOpen={setOpenIndex} autoplay />
+        <BentoGrid placed={placed} onOpen={setOpenIndex} autoplay compact />
       )}
 
-      {hasMore && (
-        <div className="mt-12 flex flex-col items-center gap-3">
-          <div className="h-1 w-48 overflow-hidden rounded-full bg-[#EB8717]/15">
-            <div className="h-full bg-[#EB8717] transition-[width] duration-500" style={{ width: `${(visible.length / filtered.length) * 100}%` }} />
-          </div>
-          <p className="text-xs tabular-nums">
-            {visible.length} dari {filtered.length}
-          </p>
-          <button
-            type="button"
-            onClick={() => setShown((n) => n + STEP)}
-            className="rounded-full bg-[#EB8717] px-8 py-3 text-sm font-medium text-white transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
-          >
-            Muat Lebih Banyak
+      {totalPages > 1 && (
+        <nav aria-label="Halaman galeri" className="mt-12 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Halaman sebelumnya" className={`${pageButton} bg-[#EB8717]/10 text-[#EB8717]`}>
+            <Icon d="m15 6-6 6 6 6" />
           </button>
-        </div>
+          {Array.from({ length: totalPages }, (_, i) => i + 1)
+            .filter((p) => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1)
+            .map((p, i, list) => (
+              <span key={p} className="flex items-center gap-2">
+                {i > 0 && p - list[i - 1] > 1 && <span aria-hidden="true">…</span>}
+                <button
+                  type="button"
+                  onClick={() => goToPage(p)}
+                  aria-label={`Halaman ${p}`}
+                  aria-current={p === currentPage ? "page" : undefined}
+                  className={`${pageButton} ${p === currentPage ? "bg-[#EB8717] text-white" : "bg-[#EB8717]/10 hover:bg-[#EB8717]/20"}`}
+                >
+                  {p}
+                </button>
+              </span>
+            ))}
+          <button type="button" onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} aria-label="Halaman berikutnya" className={`${pageButton} bg-[#EB8717]/10 text-[#EB8717]`}>
+            <Icon d="m9 6 6 6-6 6" />
+          </button>
+        </nav>
       )}
 
       {active && openIndex !== null && (
