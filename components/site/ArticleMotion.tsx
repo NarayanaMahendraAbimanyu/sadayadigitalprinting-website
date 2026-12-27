@@ -4,7 +4,6 @@ import { useRef } from "react";
 import type { ReactNode } from "react";
 import { gsap, useGSAP, revealBatch } from "@/lib/gsap";
 
-// Semua elemen ber-class .reveal-item di dalamnya muncul bertahap saat masuk layar
 export default function ArticleMotion({
   children,
   className,
@@ -23,7 +22,7 @@ export default function ArticleMotion({
   );
 
   return (
-    <div ref={root} className={className}>
+    <div ref={root} data-article-motion className={className}>
       {children}
     </div>
   );

@@ -4,15 +4,15 @@ import Link from "next/link";
 import ArticleMotion from "@/components/site/ArticleMotion";
 import ContactForm from "@/components/site/ContactForm";
 import Footer from "@/components/site/Footer";
+import HomeMotion from "@/components/site/HomeMotion";
 import HowToOrder from "@/components/site/HowToOrder";
 import Navbar from "@/components/site/Navbar";
 import PillButton from "@/components/site/PillButton";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
-import { WhatsAppIcon } from "@/components/site/Icons";
+import SmoothScroll from "@/components/site/SmoothScroll";
 import BentoGrid from "@/components/site/BentoGrid";
 import { bentoPlace } from "@/lib/bento";
 import type { BentoItem } from "@/lib/bento";
-import { SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { sql } from "@/lib/db";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import ServiceShowcase from "@/components/site/ServiceShowcase";
@@ -44,8 +44,8 @@ const WALL_CSS = `
 .wall-down { animation-direction: reverse; }
 .wall-track { position: relative; }
 .wall-track:hover, .wall-track:focus-within { animation-play-state: paused; z-index: 10; }
-.wall-card { transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
-.wall-card:hover, .wall-card:focus-visible { transform: rotate(10deg) scale(1.14); z-index: 20; }
+.wall-card { transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease; }
+.wall-card:hover, .wall-card:focus-visible { transform: rotate(8deg) scale(1.12); z-index: 20; box-shadow: 0 28px 50px -24px rgba(235,135,23,0.45); }
 @keyframes wall-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @media (prefers-reduced-motion: reduce) { .wall-track { animation: none; } .wall-card { transition: none; } }
 `;
@@ -69,8 +69,9 @@ async function ResultGrid() {
 
   if (rows.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl border border-dashed border-[#EB8717] bg-[#EB8717]/10 px-6 py-16 text-center text-sm text-[#2B2B2B]">
-        Hasil cetak terbaik kami akan segera tampil di sini.
+      <div className="reveal-item mt-8 rounded-2xl border border-dashed border-[#EB8717]/40 bg-[#FFF8F1] px-6 py-16 text-center">
+        <p className="text-sm font-medium text-[#2B2B2B]">Hasil cetak terbaik kami akan segera tampil di sini.</p>
+        <p className="mt-2 text-xs text-[#2B2B2B]/60">Sambil menunggu, kamu bisa lihat layanan atau konsultasi langsung via WhatsApp.</p>
       </div>
     );
   }
@@ -91,13 +92,6 @@ async function ResultGrid() {
   );
 }
 
-function Arrow({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
 
 function DiagArrow({ className }: { className: string }) {
   return (
@@ -195,10 +189,12 @@ async function HeroWall() {
 
 function InfoRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
-    <li className="flex gap-4 border-t border-white/20 py-5">
-      <span className="mt-3 text-[#eb8717]">{icon}</span>
-      <div className="min-w-0 text-sm leading-relaxed text-black/80">
-        <p className="font-semibold text-lg">{title}</p>
+    <li className="flex gap-4 border-t border-[#EB8717]/15 py-5">
+      <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EB8717]/10 text-[#EB8717]">
+        {icon}
+      </span>
+      <div className="min-w-0 text-sm leading-relaxed text-[#3c3c3c]">
+        <p className="text-base font-semibold text-[#1F1A17]">{title}</p>
         {children}
       </div>
     </li>
@@ -213,155 +209,200 @@ function Svg({ children }: { children: ReactNode }) {
   );
 }
 
+function MaskLine({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <span className={`mask-line ${className}`}>
+      <span className="mask-line-inner">{children}</span>
+    </span>
+  );
+}
+
+function SectionHead({
+  title,
+  accent,
+  desc,
+  align = "left",
+}: {
+  title: string;
+  accent: string;
+  desc: string;
+  align?: "left" | "center";
+}) {
+  const center = align === "center";
+  return (
+    <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+      <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-tight text-[#2B2B2B] sm:text-5xl">
+        <MaskLine>{title}</MaskLine>
+        <MaskLine className="text-[#EB8717]">{accent}</MaskLine>
+      </h2>
+      <p className={`reveal-item mt-4 text-sm leading-relaxed text-[#2B2B2B]/72 sm:text-base ${center ? "mx-auto max-w-xl" : "max-w-xl"}`}>
+        {desc}
+      </p>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-white text-[#3c3c3c] antialiased">
-      <Suspense fallback={<div className="h-[72px] border-b border-[#E3E8E7] bg-white" />}>
-        <Navbar />
-      </Suspense>
-      <ScrollRefresh />
+    <SmoothScroll>
+      <div className="min-h-screen bg-white text-[#3c3c3c] antialiased">
+        <Suspense fallback={<div className="h-[72px] border-b border-[#E3E8E7] bg-white" />}>
+          <Navbar />
+        </Suspense>
+        <ScrollRefresh />
 
-      <main>
-        <section className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#EB8717]/10">
-          <ArticleMotion className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-5 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
-            <div>
-              <h1 className="reveal-item mt-4 text-4xl font-semibold leading-[1.12] tracking-tight text-[#2b2b2bx] sm:text-5xl lg:text-[56px]">
-                Semua Kebutuhan
-                <br />
-                Cetak,
-                <br />
-                <span className="text-[#EB8717]">Beres Tanpa Ribet!</span>
-              </h1>
-              <p className="reveal-item mt-5 max-w-md text-sm leading-relaxed text-[#3c3c3c] sm:text-base">
-                Mulai dari cetak banner, kartu nama, sampai cetak stiker mobil. Ceritakan kebutuhan
-                cetakmu, dan kami akan bantu pilihkan bahan dan ukuran yang pas.
-              </p>
-              <div className="reveal-item mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <PillButton href={waHref("Halo Sadaya, saya ingin bertanya.")} external={hasWhatsApp}>
-                  Yuk Bertanya!
-                </PillButton>
+        <HomeMotion>
+          <main>
+            {/* HERO */}
+            <section className="relative flex min-h-[calc(100svh-72px)] items-center overflow-hidden bg-[#FFF8F1]">
+              <div data-hero className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-5 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+                <div>
+                  <h1 className="mt-4 text-4xl font-semibold leading-[1.08] tracking-tight text-[#2B2B2B] sm:text-5xl lg:text-[58px]">
+                    <MaskLine>Semua Kebutuhan</MaskLine>
+                    <MaskLine>Cetak,</MaskLine>
+                    <MaskLine className="text-[#EB8717]">Beres Tanpa Ribet!</MaskLine>
+                  </h1>
 
-                <Link
-                  href="/galeri"
-                  className="group relative inline-flex items-center gap-2.5 pb-2 text-sm font-semibold text-[#EB8717] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#EB8717] focus-visible:ring-offset-4"
-                >
-                  <span className="relative block h-5 overflow-hidden">
-                    <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
-                      <span className="block h-5 whitespace-nowrap leading-5">Galeri Kami</span>
-                      <span className="block h-5 whitespace-nowrap leading-5 text-[#EB8717]" aria-hidden="true">
-                        Galeri Kami
-                      </span>
-                    </span>
-                  </span>
-
-                  <span className="relative flex h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-[#EB8717]/10 text-[#EB8717] transition-colors duration-300 group-hover:bg-[#EB8717] group-hover:text-white group-focus-visible:bg-[#EB8717] group-focus-visible:text-white">
-                    <DiagArrow className="absolute h-3 w-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-5 group-hover:translate-x-5 group-focus-visible:-translate-y-5 group-focus-visible:translate-x-5 motion-reduce:transition-none" />
-                    <DiagArrow className="absolute h-3 w-3 -translate-x-5 translate-y-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 motion-reduce:transition-none" />
-                  </span>
-
-                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#EB8717]/30" />
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-[#EB8717] transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100 motion-reduce:transition-none"
-                  />
-                </Link>
-              </div>
-            </div>
-
-            <div className="reveal-item -mx-4 sm:-mx-5 lg:-my-16 lg:ml-0 lg:mr-0 lg:h-[calc(100svh-72px)] lg:min-h-[36rem]">
-              <Suspense fallback={<div className="h-[26rem] sm:h-[34rem] lg:h-full" />}>
-                <HeroWall />
-              </Suspense>
-            </div>
-          </ArticleMotion>
-        </section>
-
-        <ServiceShowcase />
-
-        <div className="mt-16 bg-[#EB8717]/10 sm:mt-24">
-          <HowToOrder />
-        </div>
-
-        <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
-          <ArticleMotion>
-            <div className="reveal-item flex flex-col items-start justify-between gap-6 border-b border-[#E3E8E7] pb-8 sm:flex-row sm:items-end">
-              <div>
-                <h2 className="text-3xl font-semibold tracking-tight text-[#3c3c3c] sm:text-5xl">
-                  Hasil Cetak <span className="text-[#EB8717]">Kami</span>
-                </h2>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#2B2B2B]/70 sm:text-base">
-                  Kumpulan hasil produksi digital printing dan advertising terbaik kami untuk mendukung
-                  bisnis, acara, dan kebutuhan promosi Anda.
-                </p>
-              </div>
-              <PillButton href="/galeri" size="sm">
-                Lihat Lebih Banyak
-              </PillButton>
-            </div>
-          </ArticleMotion>
-
-          <Suspense fallback={<div className="mt-8 aspect-[3/2] animate-pulse rounded-2xl bg-[#EEF2F2]" />}>
-            <ResultGrid />
-          </Suspense>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-5 sm:pt-24">
-          <ArticleMotion>
-            <div className="reveal-item overflow-hidden rounded-3xl border border-[#E3E8E7] bg-white">
-              <div className="grid lg:grid-cols-[1fr_1.1fr]">
-                <div className="bg-[#EB8717]/10 p-6 sm:p-10">
-                  <h2 className="text-3xl font-semibold tracking-tight text-black sm:text-5xl">
-                    Hubungi <span className="text-[#EB8717]">Kami</span>
-                  </h2>
-                  <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#2b2b2b] sm:text-base">
-                    Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas, lengkap
-                    dengan penawaran yang cepat dan jelas.
+                  <p className="reveal-item mt-6 max-w-lg text-sm leading-relaxed text-[#3c3c3c]/85 sm:text-base">
+                    Mulai dari banner, kartu nama, stiker, sampai branding mobil. Ceritakan kebutuhanmu,
+                    kami bantu pilihkan bahan dan ukuran yang pas, langsung via WhatsApp.
                   </p>
 
-                  <ul className="mt-8">
-                    <InfoRow
-                      title="Lokasi"
-                      icon={
-                        <Svg>
-                          <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
-                          <circle cx="12" cy="10" r="2.5" />
-                        </Svg>
-                      }
+                  <div className="reveal-item mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                    <PillButton href={waHref("Halo Sadaya, saya ingin konsultasi kebutuhan cetak.")} external={hasWhatsApp}>
+                      Konsultasi via WhatsApp
+                    </PillButton>
+
+                    <Link
+                      href="/galeri"
+                      className="group relative inline-flex items-center gap-2.5 pb-2 text-sm font-semibold text-[#EB8717] outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#EB8717] focus-visible:ring-offset-4"
                     >
-                      <p className="text-black/70">{ADDRESS}</p>
-                      <a
-                        href={MAPS_OPEN}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1 inline-block text-xs font-semibold text-[#EB8717] hover:underline"
-                      >
-                        Buka di Google Maps
-                      </a>
-                    </InfoRow>
-                    <InfoRow
-                      title="Jam Operasional"
-                      icon={
-                        <Svg>
-                          <circle cx="12" cy="12" r="9" />
-                          <path d="M12 7v5l3 2" />
-                        </Svg>
-                      }
-                    >
-                      <p className="text-black/70">Senin - Sabtu, Jam 09.00 - 02.00 WIB</p>
-                    </InfoRow>
-                  </ul>
+                      <span className="relative block h-5 overflow-hidden">
+                        <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">
+                          <span className="block h-5 whitespace-nowrap leading-5">Lihat Hasil Cetak</span>
+                          <span className="block h-5 whitespace-nowrap leading-5 text-[#EB8717]" aria-hidden="true">
+                            Lihat Hasil Cetak
+                          </span>
+                        </span>
+                      </span>
+                      <span className="relative flex h-5 w-5 items-center justify-center overflow-hidden rounded-full bg-[#EB8717]/10 text-[#EB8717] transition-colors duration-300 group-hover:bg-[#EB8717] group-hover:text-white group-focus-visible:bg-[#EB8717] group-focus-visible:text-white">
+                        <DiagArrow className="absolute h-3 w-3 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-5 group-hover:translate-x-5 group-focus-visible:-translate-y-5 group-focus-visible:translate-x-5 motion-reduce:transition-none" />
+                        <DiagArrow className="absolute h-3 w-3 -translate-x-5 translate-y-5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 motion-reduce:transition-none" />
+                      </span>
+                      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[#EB8717]/25" />
+                      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 origin-right scale-x-0 rounded-full bg-[#EB8717] transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:origin-left group-hover:scale-x-100 group-focus-visible:origin-left group-focus-visible:scale-x-100 motion-reduce:transition-none" />
+                    </Link>
+                  </div>
+
+                  <div className="reveal-item mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-[#EB8717]/15 pt-6">
+                    {[
+                      { value: "Cepat", label: "Respons via WhatsApp" },
+                      { value: "Rapi", label: "Kualitas cetak terjaga" },
+                      { value: "Lengkap", label: "Banyak pilihan bahan" },
+                    ].map((item) => (
+                      <div key={item.label} className="min-w-[120px]">
+                        <p className="text-lg font-semibold tracking-tight text-[#EB8717]">{item.value}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-[#3c3c3c]/70">{item.label}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="p-6 sm:p-10">
-                  <ContactForm />
+                <div className="reveal-item -mx-4 sm:-mx-5 lg:-my-16 lg:ml-0 lg:mr-0 lg:h-[calc(100svh-72px)] lg:min-h-[36rem]">
+                  <Suspense fallback={<div className="h-[26rem] sm:h-[34rem] lg:h-full" />}>
+                    <HeroWall />
+                  </Suspense>
                 </div>
               </div>
-            </div>
-          </ArticleMotion>
-        </section>
-      </main>
+            </section>
 
-      <Footer />
-    </div>
+            <ServiceShowcase />
+
+            <div className="mt-16 bg-[#FFF8F1] sm:mt-24">
+              <HowToOrder />
+            </div>
+
+            <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
+              <div className="flex flex-col items-start justify-between gap-6 border-b border-[#E3E8E7] pb-8 sm:flex-row sm:items-end">
+                <SectionHead
+                  title="Hasil Cetak"
+                  accent="Yang Bikin Percaya"
+                  desc="Kumpulan hasil produksi digital printing dan advertising terbaik kami untuk mendukung bisnis, acara, dan kebutuhan promosi Anda."
+                />
+                <div className="reveal-item">
+                  <PillButton href="/galeri" size="sm">Lihat Semua Galeri</PillButton>
+                </div>
+              </div>
+
+              <Suspense fallback={<div className="mt-8 aspect-[3/2] animate-pulse rounded-2xl bg-[#EEF2F2]" />}>
+                <ResultGrid />
+              </Suspense>
+            </section>
+
+            <section className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-5 sm:pt-24">
+              <div className="reveal-item overflow-hidden rounded-[2rem] border border-[#EADFD0] bg-white shadow-[0_24px_70px_-40px_rgba(43,43,43,0.35)]">
+                <div className="grid lg:grid-cols-[1fr_1.1fr]">
+                  <div className="relative overflow-hidden bg-[#FFF8F1] p-6 sm:p-10">
+                    <div className="print-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+                    <div className="relative">
+                      <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-tight text-[#1F1A17] sm:text-5xl">
+                        <MaskLine>Konsultasi dulu &</MaskLine>
+                        <MaskLine className="text-[#EB8717]">Langsung Cetak.</MaskLine>
+                      </h2>
+                      <p className="reveal-item mt-4 max-w-sm text-sm leading-relaxed text-[#3c3c3c]/80 sm:text-base">
+                        Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas, lengkap dengan penawaran yang cepat dan jelas.
+                      </p>
+
+                      <ul className="reveal-item mt-8">
+                        <InfoRow
+                          title="Lokasi Workshop"
+                          icon={
+                            <Svg>
+                              <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+                              <circle cx="12" cy="10" r="2.5" />
+                            </Svg>
+                          }
+                        >
+                          <p className="mt-1 text-[#3c3c3c]/75">{ADDRESS}</p>
+                          <a
+                            href={MAPS_OPEN}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#EB8717] underline decoration-[#EB8717]/30 underline-offset-4 hover:decoration-[#EB8717]"
+                          >
+                            Buka di Google Maps
+                            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                          </a>
+                        </InfoRow>
+                        <InfoRow
+                          title="Jam Operasional"
+                          icon={
+                            <Svg>
+                              <circle cx="12" cy="12" r="9" />
+                              <path d="M12 7v5l3 2" />
+                            </Svg>
+                          }
+                        >
+                          <p className="mt-1 text-[#3c3c3c]/75">Senin - Sabtu, 09.00 - 02.00 WIB</p>
+                          <p className="mt-2 text-xs font-medium text-[#3c3c3c]/70">
+                            Respons cepat via WhatsApp
+                          </p>
+                        </InfoRow>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="p-6 sm:p-10">
+                    <ContactForm />
+                  </div>
+                </div>
+              </div>
+            </section>
+          </main>
+        </HomeMotion>
+
+        <Footer />
+      </div>
+    </SmoothScroll>
   );
 }

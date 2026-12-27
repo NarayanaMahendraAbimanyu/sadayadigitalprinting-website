@@ -33,10 +33,20 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 
-/* Elemen yang muncul saat di-scroll (dianimasikan GSAP) */
-.reveal-item { opacity: 0; transform: translateY(24px); }
+.reveal-item { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .reveal-item { opacity: 1; transform: none; }
+  .reveal-item { opacity: 1; transform: none !important; }
+  .mask-line-inner { transform: none !important; }
+}
+
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.mask-line-inner {
+  display: block;
+  will-change: transform;
 }
 
 /* Penggaris cetak di bawah judul halaman */

@@ -67,7 +67,7 @@ export default function ContactForm() {
   }
 
   const field =
-    "w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#2b2b2b] outline-none transition placeholder:text-black/40 focus:border-[#EB8717] focus:ring-2 focus:ring-[#EB8717]/20";
+    "w-full rounded-xl border bg-white px-4 py-3 text-sm text-[#2b2b2b] outline-none transition placeholder:text-black/35 focus:border-[#EB8717] focus:ring-4 focus:ring-[#EB8717]/10";
 
   const chip = (item: string) => (
     <label key={item} className="cursor-pointer">
@@ -79,7 +79,7 @@ export default function ContactForm() {
         onChange={() => setService(item)}
         className="peer sr-only"
       />
-      <span className="block rounded-lg border border-black/20 bg-white px-3 py-2 text-xs font-medium text-[#2b2b2b] transition hover:-translate-y-0.5 hover:border-[#EB8717] peer-checked:border-[#eb8717] peer-checked:bg-[#eb8717] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#EB8717] motion-reduce:transition-none">
+      <span className="block rounded-lg border border-black/15 bg-white px-3 py-2 text-xs font-medium text-[#2b2b2b] transition hover:-translate-y-0.5 hover:border-[#EB8717]/60 hover:bg-[#FFF8F1] peer-checked:border-[#EB8717] peer-checked:bg-[#EB8717] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#EB8717] motion-reduce:transition-none">
         {item}
       </span>
     </label>
@@ -87,12 +87,14 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex h-full min-w-0 flex-col">
-      <h2 className="text-xl font-semibold tracking-tight text-[#2b2b2b] sm:text-2xl">
-        Ceritakan <span className="text-[#2b2b2b]">Kebutuhan Cetakmu</span>
-      </h2>
-      <p className="mt-1.5 text-sm text-[#2b2b2b]/70">
-        Cukup 3 langkah, pesan akan tersusun otomatis di WhatsApp.
-      </p>
+      <div>
+        <h3 className="mt-1 text-xl font-semibold tracking-tight text-[#2b2b2b] sm:text-2xl">
+          Ceritakan Kebutuhan Cetakmu
+        </h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#2b2b2b]/68">
+          Cukup 3 langkah, pesan akan tersusun otomatis ke WhatsApp Sadaya.
+        </p>
+      </div>
 
       <div className="mt-6 space-y-6">
         <Step number={1} done={Boolean(name.trim())} title="Siapa namamu?" htmlFor="c-name">

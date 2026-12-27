@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import ArticleMotion from "@/components/site/ArticleMotion";
 import PillButton from "@/components/site/PillButton";
 import { CATEGORY_INTRO, SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
@@ -20,30 +19,28 @@ export default function ServiceShowcase() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-5 sm:pt-24">
-      <ArticleMotion>
-        <div className="reveal-item">
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-[#2b2b2b] sm:text-5xl">
-            Kami Melayani Berbagai
-            <br />
-            <span className="text-[#EB8717]">Kebutuhan Cetak Anda</span>
+      <div>
+        <div className="max-w-2xl">
+          <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-tight text-[#2b2b2b] sm:text-5xl">
+            <span className="mask-line"><span className="mask-line-inner">Satu Tempat untuk</span></span>
+            <span className="mask-line"><span className="mask-line-inner text-[#EB8717]">Semua Kebutuhan Cetakmu.</span></span>
           </h2>
+          <p className="reveal-item mt-4 max-w-xl text-sm leading-relaxed text-[#2b2b2b]/72 sm:text-base">
+            Dari promosi usaha sampai kebutuhan acara, kami siap bantu cetak dengan bahan yang tepat dan hasil yang rapi.
+          </p>
         </div>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#2b2b2b]/80 sm:text-base">
-          Kami melayani berbagai kebutuhan digital printing dan advertising untuk usaha, acara, maupun keperluan pribadi.
-        </p>
-
-        <div className="reveal-item mt-8 flex flex-col gap-3 lg:h-[26rem] lg:flex-row">
+        <div className="reveal-item mt-10 flex flex-col gap-3 lg:h-[27rem] lg:flex-row">
           {SERVICE_CATEGORIES.map((c, i) => {
             const on = active === i;
             return (
               <div
                 key={c.value}
                 onMouseEnter={() => setActive(i)}
-                className={`flex min-w-0 flex-col overflow-hidden rounded-3xl border transition-[flex-grow,background-color,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                className={`group/panel flex min-w-0 flex-col overflow-hidden rounded-3xl border transition-[flex-grow,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
                   on
-                    ? "border-[#EB8717] bg-[#EB8717] text-white lg:flex-[3.4]"
-                    : "border-[#EB8717]/10 bg-[#EB8717]/10 text-[#2b2b2b] hover:border-[#EB8717]/60 lg:flex-1"
+                    ? "border-[#EB8717] bg-[#EB8717] text-white shadow-[0_24px_60px_-28px_rgba(235,135,23,0.75)] lg:flex-[3.4]"
+                    : "border-[#EADFD0] bg-[#FFF8F1] text-[#2b2b2b] hover:border-[#EB8717]/40 hover:bg-[#FFF3E6] lg:flex-1"
                 }`}
               >
                 <button
@@ -54,7 +51,7 @@ export default function ServiceShowcase() {
                     on ? "lg:flex-none" : "lg:flex-1 lg:flex-col lg:items-start lg:justify-between"
                   }`}
                 >
-                  <span className={`text-xs font-semibold tabular-nums ${on ? "text-white" : "text-[#EB8717]"}`}>
+                  <span className={`text-xs font-semibold tabular-nums ${on ? "text-white/85" : "text-[#EB8717]"}`}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span
@@ -85,21 +82,21 @@ export default function ServiceShowcase() {
                 >
                   <div className="min-h-0 overflow-hidden" inert={!on}>
                     <div className="flex h-full flex-col px-5 pb-5">
-                      <p className="max-w-sm text-sm leading-relaxed text-white">
+                      <p className="max-w-sm text-sm leading-relaxed text-white/90">
                         {CATEGORY_INTRO[c.value] ?? ""}
                       </p>
 
-                      <div className="mt-4 grid grid-cols-2 gap-2 pt-1">
+                      <div className="mt-5 grid grid-cols-2 gap-2 pt-1">
                         {c.items.map((item, n) => {
                           const { ink, hover } = INKS[n % INKS.length];
                           return (
                             <Link
                               key={item}
                               href={`/layanan/${c.value}/${serviceSlug(item)}`}
-                              className="group relative flex min-h-11 items-center overflow-hidden rounded-lg bg-white py-2 pl-5 pr-3 text-xs font-semibold leading-snug text-[#2b2b2b] outline-none transition duration-300 hover:ring-2 hover:ring-white hover:shadow-[0_10px_18px_-10px_rgba(59,42,20,0.7)] focus-visible:ring-2 focus-visible:ring-white active:translate-y-0 motion-reduce:transition-none"
+                              className="group relative flex min-h-11 items-center overflow-hidden rounded-xl bg-white py-2.5 pl-5 pr-3 text-xs font-semibold leading-snug text-[#2b2b2b] outline-none transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_20px_-12px_rgba(43,43,43,0.45)] focus-visible:ring-2 focus-visible:ring-white active:translate-y-0 motion-reduce:transition-none"
                               style={{ "--ink": ink } as CSSProperties}
                             >
-                              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-2 bg-[var(--ink)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
+                              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-[var(--ink)] transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none" />
                               <span className={`relative transition-colors duration-300 ${hover}`}>{item}</span>
                             </Link>
                           );
@@ -108,7 +105,7 @@ export default function ServiceShowcase() {
 
                       <Link
                         href={`/layanan#${c.value}`}
-                        className="mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-semibold text-white hover:underline"
+                        className="mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-semibold text-white/95 underline decoration-white/30 underline-offset-4 hover:decoration-white"
                       >
                         Lihat semua layanan
                         <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -123,19 +120,22 @@ export default function ServiceShowcase() {
           })}
         </div>
 
-        <div className="reveal-item mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl border-1 border-[#EB8717]/50 bg-white p-5 sm:flex-row sm:items-center sm:p-5">
-          <p className="text-lg font-semibold tracking-tight text-[#2b2b2b]">
-            Tidak menemukan yang kamu cari ? <span className="text-[#EB8717]">Silahkan hubungi kami</span>
-          </p>
+        <div className="reveal-item mt-5 flex flex-col items-start justify-between gap-4 rounded-3xl border border-[#EADFD0] bg-white p-5 shadow-[0_10px_30px_-24px_rgba(43,43,43,0.35)] sm:flex-row sm:items-center sm:p-6">
+          <div>
+            <p className="text-lg font-semibold tracking-tight text-[#2b2b2b]">
+              Tidak menemukan yang kamu cari? <span className="text-[#EB8717]">Tanyakan saja.</span>
+            </p>
+            <p className="mt-1 text-sm text-[#3c3c3c]/65">Tim Sadaya siap bantu rekomendasikan bahan dan ukuran yang pas.</p>
+          </div>
           <PillButton
             href={waHref("Halo Sadaya, saya mencari layanan cetak yang belum ada di daftar.")}
             external={hasWhatsApp}
             size="sm"
           >
-            Konsultasi
+            Konsultasi Gratis
           </PillButton>
         </div>
-      </ArticleMotion>
+      </div>
     </section>
   );
 }
