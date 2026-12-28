@@ -9,7 +9,6 @@ import HowToOrder from "@/components/site/HowToOrder";
 import Navbar from "@/components/site/Navbar";
 import PillButton from "@/components/site/PillButton";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
-import SmoothScroll from "@/components/site/SmoothScroll";
 import BentoGrid from "@/components/site/BentoGrid";
 import { bentoPlace } from "@/lib/bento";
 import type { BentoItem } from "@/lib/bento";
@@ -244,8 +243,7 @@ function SectionHead({
 
 export default function HomePage() {
   return (
-    <SmoothScroll>
-      <div className="min-h-screen bg-white text-[#3c3c3c] antialiased">
+    <div className="min-h-screen bg-white text-[#3c3c3c] antialiased">
         <Suspense fallback={<div className="h-[72px] border-b border-[#E3E8E7] bg-white" />}>
           <Navbar />
         </Suspense>
@@ -342,12 +340,12 @@ export default function HomePage() {
             <section className="mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-5 sm:pt-24">
               <div className="reveal-item overflow-hidden rounded-[2rem] border border-[#EADFD0] bg-white shadow-[0_24px_70px_-40px_rgba(43,43,43,0.35)]">
                 <div className="grid lg:grid-cols-[1fr_1.1fr]">
-                  <div className="relative overflow-hidden bg-[#FFF8F1] p-6 sm:p-10">
+                  <div className="relative overflow-hidden bg-[#EB8717]/10 p-6 sm:p-10">
                     <div className="print-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
                     <div className="relative">
                       <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-tight text-[#1F1A17] sm:text-5xl">
-                        <MaskLine>Konsultasi dulu &</MaskLine>
-                        <MaskLine className="text-[#EB8717]">Langsung Cetak.</MaskLine>
+                        <MaskLine>Konsultasi dengan</MaskLine>
+                        <MaskLine className="text-[#EB8717]">Kami.</MaskLine>
                       </h2>
                       <p className="reveal-item mt-4 max-w-sm text-sm leading-relaxed text-[#3c3c3c]/80 sm:text-base">
                         Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas, lengkap dengan penawaran yang cepat dan jelas.
@@ -402,7 +400,6 @@ export default function HomePage() {
         </HomeMotion>
 
         <Footer />
-      </div>
-    </SmoothScroll>
+    </div>
   );
 }

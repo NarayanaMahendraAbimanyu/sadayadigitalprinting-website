@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import SmoothScroll from "@/components/site/SmoothScroll";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -12,7 +13,10 @@ const poppins = Poppins({
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id" className={poppins.variable}>
-      <body>{children}</body>
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

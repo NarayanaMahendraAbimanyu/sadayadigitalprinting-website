@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import GalleryShowcase from "@/components/site/GalleryShowcase";
 import type { ShowcaseItem } from "@/components/site/GalleryShowcase";
 import PillButton from "@/components/site/PillButton";
@@ -101,6 +102,7 @@ export default function GaleriPage() {
           </div>
         </ArticleMotion>
       </section>
+      <SectionMotion />
     </main>
   );
 }

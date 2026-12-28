@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import ContactForm from "@/components/site/ContactForm";
 import Faq from "@/components/site/Faq";
 import PillButton from "@/components/site/PillButton";
@@ -352,6 +353,7 @@ export default function KontakPage() {
           </div>
         </ArticleMotion>
       </section>
+      <SectionMotion />
     </main>
   );
 }

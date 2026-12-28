@@ -8,6 +8,7 @@ import { isAdmin } from "@/lib/auth";
 import { cloudThumb } from "@/lib/media";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import ReadingProgress from "@/components/site/ReadingProgress";
 import CopyLinkPill from "@/components/site/CopyLinkPill";
 import PillButton from "@/components/site/PillButton";
@@ -474,6 +475,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
             </div>
           </section>
         )}
+        <SectionMotion />
       </ArticleMotion>
 
       <CopyLinkPill />

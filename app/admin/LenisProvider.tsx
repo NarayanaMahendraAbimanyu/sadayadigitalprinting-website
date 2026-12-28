@@ -8,6 +8,7 @@ import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 export default function LenisProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (prefersReducedMotion()) return;
+    if (document.documentElement.classList.contains("lenis")) return;
 
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 2 });
     lenis.on("scroll", ScrollTrigger.update);

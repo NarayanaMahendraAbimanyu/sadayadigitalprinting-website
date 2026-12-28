@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import BlogList from "@/components/site/BlogList";
 import type { BlogCardData } from "@/components/site/BlogList";
 import PillButton from "@/components/site/PillButton";
@@ -137,6 +138,7 @@ export default function BlogPage() {
           </div>
         </ArticleMotion>
       </section>
+      <SectionMotion />
     </main>
   );
 }

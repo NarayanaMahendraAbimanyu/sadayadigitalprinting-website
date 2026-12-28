@@ -177,7 +177,7 @@ export default function ContactForm() {
       >
         <span
           aria-hidden="true"
-          className="absolute right-4 top-1/2 -mt-2 h-4 w-4 scale-0 rounded-full bg-[#D97706] transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[48] group-focus-visible:scale-[48] motion-reduce:transition-none"
+          className="absolute right-4 top-1/2 -mt-2 h-4 w-4 scale-0 rounded-full bg-[#f78b0f] transition-transform duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[48] group-focus-visible:scale-[48] motion-reduce:transition-none"
         />
         <span className="relative z-10 block h-5 overflow-hidden">
           <span className="block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1/2 group-focus-visible:-translate-y-1/2 motion-reduce:transition-none">

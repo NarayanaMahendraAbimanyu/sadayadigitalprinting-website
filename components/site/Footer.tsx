@@ -4,6 +4,7 @@ import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/site/Icons
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import whiteLogoSadaya from "@/public/img/whitelogosadaya.png";
 import { ArrowUpRight } from "lucide-react";
+import SectionMotion from "@/components/site/SectionMotion";
 
 const NAV = [
   { label: "Tentang Kami", href: "/tentang" },
@@ -126,6 +127,7 @@ export default function Footer() {
           <p className="font-medium">Semua kebutuhan cetakmu ada di sini.</p>
         </div>
       </div>
+      <SectionMotion />
     </footer>
   );
 }

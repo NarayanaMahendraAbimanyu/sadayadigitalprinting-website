@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
 import ServiceShowcase from "@/components/site/ServiceShowcase";
@@ -160,6 +161,7 @@ export default function TentangPage() {
           </div>
         </ArticleMotion>
       </section>
+      <SectionMotion />
     </main>
   );
 }

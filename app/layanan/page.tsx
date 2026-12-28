@@ -1,4 +1,5 @@
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import ServiceCatalog from "@/components/site/ServiceCatalog";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
@@ -27,7 +28,7 @@ export default function LayananPage() {
 
       <ServiceCatalog />
 
-      <div className="bg-[#F7FBFD]">
+      <div className="bg-[#EB8717]/5">
         <HowToOrder />
       </div>
 
@@ -52,6 +53,7 @@ export default function LayananPage() {
           </div>
         </ArticleMotion>
       </section>
+      <SectionMotion />
     </main>
   );
 }

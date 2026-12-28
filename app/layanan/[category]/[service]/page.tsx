@@ -4,6 +4,7 @@ import path from "node:path";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import ArticleMotion from "@/components/site/ArticleMotion";
+import SectionMotion from "@/components/site/SectionMotion";
 import HowToOrder from "@/components/site/HowToOrder";
 import HasilCetak from "@/components/site/HasilCetak";
 import { CATEGORY_INTRO, SERVICE_CATEGORIES, findService, serviceSlug } from "@/lib/services";
@@ -192,6 +193,7 @@ ${photos.slice(1).map((_, i) => `.${uid}:has(input[data-i="${i + 1}"]:checked) .
       <div className="bg-[#EB8717]/5">
         <HowToOrder />
       </div>
+      <SectionMotion />
     </main>
   );
 }
