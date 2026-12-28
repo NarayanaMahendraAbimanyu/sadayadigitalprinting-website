@@ -97,11 +97,15 @@ export default function TentangPage() {
             </div>
 
             <div>
-              <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight text-[#2b2b2b] sm:text-5xl">
-                Semua Kebutuhan Cetak,
-                <br />
-                <span className="text-[#EB8717]">Beres Tanpa Ribet!</span>
-              </h2>
+              <JudulAnimasi
+                as="h2"
+                className="text-4xl font-semibold leading-[1.1] tracking-tight text-[#2b2b2b] sm:text-5xl"
+                lines={[
+                  "Semua Kebutuhan",
+                  "Cetak,",
+                  <span key="c" className="text-[#EB8717]">Beres Tanpa Ribet!</span>,
+                ]}
+              />
               <p className="mt-8 text-xl leading-relaxed sm:text-2xl">
                 <span className="font-semibold text-[#EB8717]">Sadaya</span> hadir untuk membantu
                 usaha, acara, dan keperluan pribadi mendapatkan hasil cetak yang rapi tanpa proses
