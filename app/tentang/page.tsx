@@ -9,6 +9,8 @@ import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import { SERVICE_CATEGORIES } from "@/lib/services";
 import orangeLogoSadaya from "@/public/img/orangeLogoSadaya.png";
 import WhyUs from "@/components/site/WhyUs";
+import JudulAnimasi from "@/components/site/JudulAnimasi";
+import { Fragment } from "react";
 
 export const metadata = {
   title: "Tentang Kami | Sadaya Digital Printing",
@@ -16,7 +18,7 @@ export const metadata = {
     "Sadaya Digital Printing & Advertising melayani kebutuhan cetak untuk usaha, acara, maupun keperluan pribadi di Surabaya.",
 };
 
-const ABOUT_IMAGE: string | null = null;
+const ABOUT_IMAGE: string | null = "/img/heroImage.png";
 
 const ADDRESS = "Jl. Kutisari No.24, Kutisari, Kec. Tenggilis Mejoyo, Surabaya, Jawa Timur 60291";
 const MAPS_QUERY = encodeURIComponent(`Sadaya Digital Printing, ${ADDRESS}`);
@@ -74,9 +76,13 @@ export default function TentangPage() {
     <main className="text-[#3c3c3c]">
       <section className="bg-[#EB8717]/10 text-[#2b2b2b]">
         <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
-            Tentang <span className="text-[#EB8717]">Kami</span>
-          </h1>
+          <JudulAnimasi
+            className="text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl"
+            lines={[
+              <Fragment key="tentang-kami">
+                  Tentang <span className="text-[#EB8717]">Kami</span>
+              </Fragment>,]}
+          />
           <p className="reveal-item max-w-md text-base leading-relaxed sm:text-lg">
             Sadaya Digital Printing & Advertising melayani kebutuhan cetak untuk usaha, acara, maupun keperluan pribadi di Surabaya.
           </p>
@@ -90,7 +96,7 @@ export default function TentangPage() {
               <AboutVisual />
             </div>
 
-            <div className="reveal-item">
+            <div>
               <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight text-[#2b2b2b] sm:text-5xl">
                 Semua Kebutuhan Cetak,
                 <br />
@@ -142,9 +148,19 @@ export default function TentangPage() {
                 href={MAPS_OPEN}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-7 inline-block rounded-full bg-white px-6 py-3 text-sm font-semibold text-[#3c3c3c] outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-4 focus-visible:ring-white/60"
+                className="group mt-8 inline-flex items-center gap-4 rounded-full bg-white py-2 pl-2 pr-6 text-[#2b2b2b] shadow-[0_18px_30px_-14px_rgba(43,43,43,0.55)] outline-none transition-transform duration-300 hover:-translate-y-1 focus-visible:ring-4 focus-visible:ring-white/60 active:scale-[0.97]"
               >
-                Lihat Google Maps
+                <span className="relative flex h-12 w-12 items-center justify-center">
+                  <span aria-hidden="true" className="absolute inset-0 rounded-full bg-[#EB8717]/40 motion-safe:animate-ping" />
+                  <span className="relative flex h-12 w-12 items-center justify-center rounded-full bg-[#EB8717] text-white">
+                    <svg className="h-6 w-6 group-hover:motion-safe:animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+                      <circle cx="12" cy="10" r="2.5" />
+                    </svg>
+                  </span>
+                </span>
+                <span className="text-sm font-semibold">Lihat Google Maps</span>
+                <span aria-hidden="true" className="text-lg text-[#EB8717] transition-transform duration-300 group-hover:translate-x-1.5">→</span>
               </a>
             </div>
 

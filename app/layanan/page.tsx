@@ -4,6 +4,8 @@ import ServiceCatalog from "@/components/site/ServiceCatalog";
 import HowToOrder from "@/components/site/HowToOrder";
 import PillButton from "@/components/site/PillButton";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
+import JudulAnimasi from "@/components/site/JudulAnimasi";
+import { Fragment } from "react";
 
 export const metadata = {
   title: "Layanan Kami | Sadaya Digital Printing",
@@ -16,9 +18,13 @@ export default function LayananPage() {
     <main>
       <section className="bg-[#EB8717]/10 text-[#2b2b2b]">
         <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
-            Layanan <span className="text-[#EB8717]">Kami</span>
-          </h1>
+          <JudulAnimasi
+            className="text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl"
+            lines={[
+              <Fragment key="layanan-kami">
+                  Layanan <span className="text-[#EB8717]">Kami</span>
+              </Fragment>,]}
+          />
           <p className="reveal-item max-w-md text-base leading-relaxed sm:text-lg">
             Kami melayani berbagai kebutuhan digital printing dan advertising untuk usaha, acara,
             maupun keperluan pribadi.
