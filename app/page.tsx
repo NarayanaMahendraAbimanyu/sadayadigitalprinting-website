@@ -42,7 +42,10 @@ const WALL_CSS = `
 .wall-track { animation: wall-up var(--speed) linear infinite; }
 .wall-down { animation-direction: reverse; }
 .wall-track { position: relative; }
-.wall-track:hover, .wall-track:focus-within { animation-play-state: paused; z-index: 10; }
+.wall-track:has(:focus-visible) { animation-play-state: paused; z-index: 10; }
+@media (hover: hover) {
+  .wall-track:hover { animation-play-state: paused; z-index: 10; }
+}
 .wall-card { transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .35s ease; }
 .wall-card:hover, .wall-card:focus-visible { transform: rotate(8deg) scale(1.12); z-index: 20; box-shadow: 0 28px 50px -24px rgba(235,135,23,0.45); }
 @keyframes wall-up { from { transform: translateY(0); } to { transform: translateY(-50%); } }

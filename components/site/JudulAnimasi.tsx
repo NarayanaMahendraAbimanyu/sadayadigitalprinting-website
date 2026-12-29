@@ -32,13 +32,16 @@ export default function JudulAnimasi({
   return (
     <Tag ref={ref} className={className}>
       {lines.map((line, i) => (
-        <span key={i} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
-          <span
-            className={`block transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:translate-y-0 motion-reduce:transition-none ${show ? "translate-y-0" : "translate-y-[115%]"}`}
-            style={{ transitionDelay: show ? `${i * 140}ms` : "0ms" }}
-          >
-            {line}
-          </span>
+        <span
+          key={i}
+          className={`block motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${
+            show
+              ? "translate-y-0 opacity-100 transition-[translate,opacity] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              : "translate-y-[0.6em] opacity-0"
+          }`}
+          style={{ transitionDelay: show ? `${i * 140}ms` : "0ms" }}
+        >
+          {line}
         </span>
       ))}
     </Tag>

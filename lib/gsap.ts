@@ -13,6 +13,17 @@ export function prefersReducedMotion(): boolean {
   );
 }
 
+// Elemen yang berisi teks tidak dianimasikan, hanya gambar/video di dalamnya.
+function withoutText(elements: HTMLElement[]): HTMLElement[] {
+  return elements.flatMap((el) => {
+    if (!el.textContent?.trim()) return [el];
+    return Array.from(el.querySelectorAll<HTMLElement>("img, video, iframe")).map((media) => {
+      const wrapper = media.parentElement;
+      return wrapper && !wrapper.textContent?.trim() ? wrapper : media;
+    });
+  });
+}
+
 function showBatch(batch: Element[]) {
   gsap.fromTo(
     batch,
@@ -32,7 +43,10 @@ function showBatch(batch: Element[]) {
 export function revealBatch(elements: HTMLElement[]) {
   if (prefersReducedMotion() || elements.length === 0) return;
 
-  const fresh = elements.filter((el) => el.dataset.revealed !== "1");
+  // Beranda dibiarkan seperti semula.
+  const targets = window.location.pathname === "/" ? elements : withoutText(elements);
+
+  const fresh = targets.filter((el) => el.dataset.revealed !== "1");
   if (fresh.length === 0) return;
   fresh.forEach((el) => {
     el.dataset.revealed = "1";

@@ -81,9 +81,9 @@ function FeaturedCard({ post }: { post: BlogCardData }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="reveal-item group grid overflow-hidden rounded-3xl border border-[#F3DFC2] bg-[#FDF0DF] transition-colors hover:border-[#EB8517]/60 md:grid-cols-[1.15fr_1fr]"
+      className="group grid overflow-hidden rounded-3xl border border-[#F3DFC2] bg-[#FDF0DF] transition-colors hover:border-[#EB8517]/60 md:grid-cols-[1.15fr_1fr]"
     >
-      <div className="aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[320px]">
+      <div className="reveal-item aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[320px]">
         {post.thumbnail_url ? (
           <img
             src={cloudThumb(post.thumbnail_url, 1000, 700)}
@@ -120,9 +120,9 @@ function PostCard({ post }: { post: BlogCardData }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="reveal-item group flex flex-col overflow-hidden rounded-2xl border border-[#EADFD0] bg-white transition-colors hover:border-[#EB8517]/60"
+      className="group flex flex-col overflow-hidden rounded-2xl border border-[#EADFD0] bg-white transition-colors hover:border-[#EB8517]/60"
     >
-      <div className="aspect-[16/10] overflow-hidden bg-[#F3EADC]">
+      <div className="reveal-item aspect-[16/10] overflow-hidden bg-[#F3EADC]">
         {post.thumbnail_url ? (
           <img
             src={cloudThumb(post.thumbnail_url, 700, 440)}
@@ -248,14 +248,14 @@ export default function BlogList({ posts }: { posts: BlogCardData[] }) {
       </div>
 
       {uniquePosts.length === 0 ? (
-        <div className="reveal-item mt-6 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-20 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-20 text-center">
           <p className="text-base font-semibold text-[#3B2A14]">Belum ada artikel</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-[#7A6F65]">
             Artikel tentang bahan, desain, dan branding akan segera hadir di sini.
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="reveal-item mt-6 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed border-[#DCCBB4] bg-[#FDF8F0] px-6 py-16 text-center">
           <p className="text-base font-semibold text-[#3B2A14]">Artikel tidak ditemukan</p>
           <p className="mt-1 text-sm text-[#7A6F65]">Coba kata kunci lain.</p>
           <button

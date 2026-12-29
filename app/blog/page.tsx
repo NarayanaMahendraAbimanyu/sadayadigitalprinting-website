@@ -8,6 +8,8 @@ import PillButton from "@/components/site/PillButton";
 import ScrollRefresh from "@/components/site/ScrollRefresh";
 import { sql } from "@/lib/db";
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
+import { Fragment } from "react";
+import JudulAnimasi from "@/components/site/JudulAnimasi";
 
 export const metadata = {
   title: "Tips & Panduan Cetak | Sadaya Digital Printing",
@@ -81,9 +83,13 @@ export default function BlogPage() {
 
       <section className="bg-[#EB8717]/10 text-[#2b2b2b]">
         <ArticleMotion className="mx-auto grid max-w-6xl items-end gap-6 px-5 py-14 sm:py-20 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <h1 className="reveal-item text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl">
-            Tips & <span className="text-[#EB8717]">Panduan</span>
-          </h1>
+          <JudulAnimasi
+            className="text-5xl font-semibold leading-[1.02] tracking-[-0.03em] sm:text-7xl"
+            lines={[
+              <Fragment key="galeri-kami">
+                  Artikel & <span className="text-[#EB8717]">Blog</span>
+              </Fragment>,]}
+          />
           <p className="reveal-item max-w-md text-base leading-relaxed sm:text-lg">
             Artikel seputar bahan, desain, dan branding supaya hasil cetakmu rapi, tahan lama, dan sesuai kebutuhan.
           </p>
