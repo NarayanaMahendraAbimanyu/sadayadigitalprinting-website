@@ -22,6 +22,7 @@ function Media({
   onRatio: (ratio: number) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);  
   const playing = video && autoplay;
   const poster = cloudFit(url, 1000, 1000);
 
@@ -30,6 +31,9 @@ function Media({
   };
 
   useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete) measure(img.naturalWidth, img.naturalHeight);
+
     const el = ref.current;
     if (!el) return;
     if (el.readyState >= 1) measure(el.videoWidth, el.videoHeight);
@@ -48,7 +52,7 @@ function Media({
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [url, playing]);
 
   const media = "h-full w-full object-cover";
 
@@ -67,9 +71,7 @@ function Media({
     />
   ) : (
     <img
-      ref={(el) => {
-        if (el?.complete) measure(el.naturalWidth, el.naturalHeight);
-      }}
+      ref={imgRef}
       src={poster}
       alt={alt}
       loading="lazy"
