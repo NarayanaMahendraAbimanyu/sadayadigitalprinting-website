@@ -82,18 +82,39 @@ function renderBlocks(blocks: Block[]): ReactNode[] {
       );
     }
     return (
-      <p
+      <RichText
         key={i}
-        className={`reveal-item whitespace-pre-line break-words ${
+        text={block.text}
+        className={`reveal-item ${
           block.lede
             ? "mt-0 text-lg leading-[1.75] text-[#3B2A14] sm:text-[20px] sm:leading-[1.8]"
             : "mt-5 text-base leading-[1.85] text-[#4A3F36] sm:text-[17px] sm:leading-[1.9]"
         }`}
-      >
-        {block.text}
-      </p>
+      />
     );
   });
+}
+
+function RichText({ text, className }: { text: string; className: string }) {
+  const inline = (value: string) =>
+    value.split(/(\*\*[^*\n]+\*\*|\*[^*\s](?:[^*\n]*[^*\s])?\*)/g).map((part, i) => {
+      if (/^\*\*.+\*\*$/.test(part)) return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+      if (/^\*.+\*$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
+      return part;
+    });
+  const image = text.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/);
+  if (image) return <img src={image[2]} alt={image[1]} loading="lazy" className={`${className} w-full rounded-2xl`} />;
+  const lines = text.split("\n");
+  if (lines.every((line) => line.startsWith("- "))) {
+    return (
+      <ul className={`${className} list-disc space-y-1 pl-5`}>
+        {lines.map((line, i) => (
+          <li key={i}>{inline(line.slice(2))}</li>
+        ))}
+      </ul>
+    );
+  }
+  return <p className={`${className} whitespace-pre-line break-words`}>{inline(text)}</p>;
 }
 
 function ClockIcon() {

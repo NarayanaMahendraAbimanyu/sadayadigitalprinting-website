@@ -11,7 +11,7 @@ const CSS = `
 `;
 
 export default function ActivityChart({ days }: { days: ActivityDay[] }) {
-  const [active, setActive] = useState(days.length - 1);
+  const [active, setActive] = useState(() => days.reduce((last, d, i) => (d.n > 0 ? i : last), days.length - 1));
   const max = Math.max(1, ...days.map((d) => d.n));
   const total = days.reduce((sum, d) => sum + d.n, 0);
   const current = days[active];

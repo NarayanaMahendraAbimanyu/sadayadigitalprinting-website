@@ -163,27 +163,20 @@ function Stat({
   return (
     <Link
       href={href}
-      className={`reveal-item group flex flex-col rounded-3xl border p-4 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-[#EB8517] sm:p-5 ${
+      className={`reveal-item group flex flex-col gap-3 rounded-3xl border p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-[#EB8517] hover:shadow-[0_18px_36px_-24px_rgba(235,133,23,0.7)] sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${
         accent ? "border-[#F3DFC2] bg-[#FDF0DF]" : "border-[#EADFD0] bg-white"
       }`}
     >
-      <div className="flex items-center justify-between">
-        <span
-          className={`flex h-9 w-9 items-center justify-center rounded-xl text-[#EB8517] transition-colors duration-300 group-hover:bg-[#EB8517] group-hover:text-white ${
-            accent ? "bg-white" : "bg-[#FDF0DF]"
-          }`}
-        >
-          {icon}
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FDF0DF] text-[#EB8517] transition duration-300 group-hover:-rotate-6 group-hover:bg-[#EB8517] group-hover:text-white">
+        {icon}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-3xl font-bold leading-none text-[#3B2A14]">
+          <CountUp value={value} />
         </span>
-        <span className="text-[#C9B79F] transition-all duration-300 group-hover:-rotate-45 group-hover:text-[#EB8517]">
-          <Arrow />
-        </span>
-      </div>
-      <p className="mt-5 text-3xl font-semibold leading-none tabular-nums text-[#3B2A14]">
-        <CountUp value={value} />
-      </p>
-      <p className="mt-2 text-sm font-medium text-[#3B2A14]">{label}</p>
-      <p className="text-xs text-[#A89B8D]">{hint}</p>
+        <span className="mt-1.5 block text-sm font-semibold text-[#3B2A14]">{label}</span>
+        <span className="block text-xs text-[#8C7B66]">{hint}</span>
+      </span>
     </Link>
   );
 }

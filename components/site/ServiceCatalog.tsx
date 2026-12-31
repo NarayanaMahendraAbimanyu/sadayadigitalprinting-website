@@ -6,18 +6,27 @@ import { CATEGORY_INTRO, SERVICE_CATEGORIES, serviceSlug } from "@/lib/services"
 import { hasWhatsApp, waHref } from "@/lib/whatsapp";
 import { gsap, useGSAP, revealBatch } from "@/lib/gsap";
 import PillButton from "@/components/site/PillButton";
+import type { CSSProperties } from "react";
 
 const INKS = ["#00AEEF", "#EC008C", "#FFD400"];
 
 function ServiceCard({ name, category }: { name: string; category: string }) {
   const [missing, setMissing] = useState(false);
   const src = `/img/layanan/${category}/${serviceSlug(name)}.jpg`;
+  const ink = INKS[SERVICE_CATEGORIES.findIndex((c) => c.value === category) % INKS.length];
 
   return (
-    <Link href={`/layanan/${category}/${serviceSlug(name)}`} className="group block outline-none">
-      <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#EB8717]/10 group-focus-visible:ring-4 group-focus-visible:ring-[#EB8717]">
+    <Link
+      href={`/layanan/${category}/${serviceSlug(name)}`}
+      style={{ "--ink": ink } as CSSProperties}
+      className="group flex h-full flex-col rounded-3xl border border-[#2b2b2b]/10 bg-white p-2 outline-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-x-1 hover:-translate-y-1 hover:border-[#2b2b2b]/20 hover:shadow-[8px_8px_0_var(--ink)] focus-visible:ring-4 focus-visible:ring-[#EB8717] active:translate-x-0 active:translate-y-0 active:shadow-none motion-reduce:transform-none motion-reduce:transition-none"
+    >
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#EB8717]/10">
         {missing ? (
-          <span className="flex h-full w-full flex-col items-center justify-center gap-2 p-3 text-center text-xs text-[#2b2b2b]/60">
+          <span className="flex h-full w-full flex-col items-center justify-center gap-3 p-3 text-center text-xs font-medium text-[#2b2b2b]/60">
+            <svg className="h-9 w-9 text-[#EB8717]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01" />
+            </svg>
             Foto segera hadir
             {process.env.NODE_ENV !== "production" && <span className="break-all text-[10px]">public{src}</span>}
           </span>
@@ -28,13 +37,25 @@ function ServiceCard({ name, category }: { name: string; category: string }) {
             }}
             src={src}
             alt={name}
+            loading="lazy"
             onError={() => setMissing(true)}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 motion-reduce:transition-none"
           />
         )}
-        <span className="absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-[#EB8717] transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none" />
       </span>
-      <span className="mt-3 block text-sm font-medium leading-snug transition-colors group-hover:text-[#EB8717] sm:text-base">{name}</span>
+
+      <span className="block flex-1 px-2 pb-3 pt-3.5 text-sm font-semibold leading-snug tracking-tight sm:text-base">
+        {name}
+      </span>
+
+      <span className="flex min-h-11 items-center justify-between gap-2 rounded-2xl bg-[#EB8717]/10 pl-3.5 pr-1.5 text-xs font-normal text-[#2b2b2b] transition-colors duration-300 group-hover:bg-[#EB8717] group-hover:text-white sm:text-sm">
+        Lihat detail
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#EB8717]">
+          <svg className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </span>
+      </span>
     </Link>
   );
 }

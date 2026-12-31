@@ -43,14 +43,7 @@ function renderPreview(content: string): ReactNode[] {
           </div>
         );
       }
-      return (
-        <p
-          key={i}
-          className="mt-4 whitespace-pre-line break-words text-[15px] leading-[1.8] text-[#3B332D]"
-        >
-          {block}
-        </p>
-      );
+      return <RichText key={i} text={block} className="mt-4 text-[15px] leading-[1.8] text-[#3B332D]" />;
     });
 }
 
@@ -83,6 +76,28 @@ function Check({ ok, required, children }: { ok: boolean; required?: boolean; ch
       )}
     </li>
   );
+}
+
+function RichText({ text, className }: { text: string; className: string }) {
+  const inline = (value: string) =>
+    value.split(/(\*\*[^*\n]+\*\*|\*[^*\s](?:[^*\n]*[^*\s])?\*)/g).map((part, i) => {
+      if (/^\*\*.+\*\*$/.test(part)) return <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>;
+      if (/^\*.+\*$/.test(part)) return <em key={i}>{part.slice(1, -1)}</em>;
+      return part;
+    });
+  const image = text.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/);
+  if (image) return <img src={image[2]} alt={image[1]} loading="lazy" className={`${className} w-full rounded-2xl`} />;
+  const lines = text.split("\n");
+  if (lines.every((line) => line.startsWith("- "))) {
+    return (
+      <ul className={`${className} list-disc space-y-1 pl-5`}>
+        {lines.map((line, i) => (
+          <li key={i}>{inline(line.slice(2))}</li>
+        ))}
+      </ul>
+    );
+  }
+  return <p className={`${className} whitespace-pre-line break-words`}>{inline(text)}</p>;
 }
 
 export default function PostForm({ post }: { post?: PostFormData }) {
@@ -163,6 +178,85 @@ export default function PostForm({ post }: { post?: PostFormData }) {
   };
   const readyCount = Object.values(checks).filter(Boolean).length;
 
+  const draftKey = `draft-artikel-${post?.id ?? "baru"}`;
+  const [draft, setDraft] = useState<{ title: string; slug: string; excerpt: string; content: string } | null>(null);
+  const minutes = Math.max(1, Math.ceil(content.length / 6 / 200));
+  const headings = content
+    .split("\n")
+    .filter((line) => line.startsWith("## "))
+    .map((line) => line.slice(3).trim())
+    .filter(Boolean);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved) setDraft(JSON.parse(saved));
+    } catch {
+      localStorage.removeItem(draftKey);
+    }
+  }, [draftKey]);
+
+  useEffect(() => {
+    if (!dirty || draft) return;
+    const timer = setTimeout(() => {
+      localStorage.setItem(draftKey, JSON.stringify({ title, slug, excerpt, content }));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [dirty, draft, draftKey, title, slug, excerpt, content]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (!loading) formRef.current?.requestSubmit();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [loading]);
+
+  function restoreDraft() {
+    if (!draft) return;
+    setTitle(draft.title);
+    setSlug(draft.slug);
+    setSlugTouched(true);
+    setExcerpt(draft.excerpt);
+    setContent(draft.content);
+    setDraft(null);
+  }
+
+  function discardDraft() {
+    localStorage.removeItem(draftKey);
+    setDraft(null);
+  }
+
+  function useTemplate() {
+    setContent(
+      "Tulis pembuka singkat tentang masalah pembaca.\n\n## Pilihan bahan\nJelaskan bahan yang cocok.\n\n## Tips sebelum cetak\nJelaskan ukuran, resolusi, dan warna.\n\n## Kesimpulan\nRangkum dan ajak pembaca bertanya."
+    );
+  }
+
+  function fillExcerpt() {
+    const first =
+      content
+        .split(/\n{2,}/)
+        .map((block) => block.replace(/^## .*$/gm, "").replace(/\s+/g, " ").trim())
+        .find(Boolean) ?? "";
+    setExcerpt(first.length > 160 ? `${first.slice(0, 160).replace(/\s+\S*$/, "")}…` : first);
+  }
+
+  function jumpTo(heading: string) {
+    const start = content.indexOf(`## ${heading}`);
+    setTab("write");
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el || start < 0) return;
+      el.blur();
+      el.setSelectionRange(start, start + heading.length + 3);
+      el.focus();
+    });
+  }
+
   function handleTitle(value: string) {
     setTitle(value);
     if (!slugTouched) setSlug(slugify(value));
@@ -208,6 +302,23 @@ export default function PostForm({ post }: { post?: PostFormData }) {
     });
   }
 
+  function wrapSelection(mark: string) {
+    const el = textareaRef.current;
+    if (!el) return;
+    const { selectionStart: start, selectionEnd: end } = el;
+    const text = content.slice(start, end) || "teks";
+    setContent(content.slice(0, start) + mark + text + mark + content.slice(end));
+    requestAnimationFrame(() => {
+      el.focus();
+      el.setSelectionRange(start + mark.length, start + mark.length + text.length);
+    });
+  }
+
+  function insertImage() {
+    const url = window.prompt("Tempel link gambar (https://...)")?.trim();
+    if (url?.startsWith("https://")) insertAtCursor(`\n\n![gambar](${url})\n\n`);
+  }
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -243,6 +354,7 @@ export default function PostForm({ post }: { post?: PostFormData }) {
       }
 
       savedRef.current = true;
+      localStorage.removeItem(draftKey);
       window.location.assign("/admin/blog");
       return;
     } catch {
@@ -262,6 +374,13 @@ export default function PostForm({ post }: { post?: PostFormData }) {
       className="mt-10 grid items-start gap-6 xl:grid-cols-[1fr_340px]"
     >
       <div className="reveal-item rounded-xl border border-[#EADFD0] bg-white p-5 sm:p-6">
+        {draft && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md bg-[#FDF0DF] px-3 py-2 text-xs font-medium text-[#B25E03]">
+            <span className="mr-auto">Ada tulisan yang belum tersimpan dari sebelumnya.</span>
+            <button type="button" onClick={restoreDraft} className="rounded-md bg-[#E8820C] px-3 py-1.5 text-white">Pulihkan</button>
+            <button type="button" onClick={discardDraft} className="underline">Buang</button>
+          </div>
+        )}
         <label htmlFor="title" className="text-xs font-medium text-[#5C5148]">
           Judul artikel
         </label>
@@ -291,7 +410,7 @@ export default function PostForm({ post }: { post?: PostFormData }) {
               </button>
             ))}
           </div>
-          <span className="text-[11px] tabular-nums text-[#A89B8D]">{wordCount} kata</span>
+          <span className="text-[11px] tabular-nums text-[#A89B8D]">{wordCount} kata, sekitar {minutes} menit baca</span>
         </div>
 
         {tab === "write" ? (
@@ -311,6 +430,21 @@ export default function PostForm({ post }: { post?: PostFormData }) {
               >
                 Paragraf baru
               </button>
+              {[
+                { label: "Tebal", run: () => wrapSelection("**") },
+                { label: "Miring", run: () => wrapSelection("*") },
+                { label: "Daftar", run: () => insertAtCursor("\n\n- ") },
+                { label: "Gambar", run: insertImage },
+              ].map((tool) => (
+                <button key={tool.label} type="button" onClick={tool.run} className="rounded-md border border-[#E2D4C1] px-3 py-1.5 text-xs font-medium text-[#5C5148] transition hover:border-[#E8820C]/60">
+                  {tool.label}
+                </button>
+              ))}
+              {!content.trim() && (
+                <button type="button" onClick={useTemplate} className="rounded-md border border-[#E8820C] px-3 py-1.5 text-xs font-medium text-[#B25E03]">
+                  Pakai kerangka artikel
+                </button>
+              )}
             </div>
             <textarea
               ref={textareaRef}
@@ -519,6 +653,10 @@ export default function PostForm({ post }: { post?: PostFormData }) {
             className={`${fieldClass} mt-1.5 resize-none`}
           />
 
+          <button type="button" onClick={fillExcerpt} disabled={!content.trim()} className="mt-1.5 text-xs font-semibold text-[#B25E03] hover:underline disabled:opacity-40">
+            Ambil dari paragraf pertama
+          </button>
+
           <label htmlFor="slug" className="mt-5 block text-xs font-medium text-[#5C5148]">
             Alamat artikel
           </label>
@@ -539,6 +677,26 @@ export default function PostForm({ post }: { post?: PostFormData }) {
           <p className="mt-1.5 text-[11px] leading-relaxed text-[#A89B8D]">
             Terisi otomatis dari judul. Mengubahnya setelah terbit membuat tautan lama tidak berlaku.
           </p>
+        </div>
+        <div className="reveal-item rounded-xl border border-[#EADFD0] bg-white p-5">
+          <p className="text-xs font-medium text-[#5C5148]">Tampilan di Google</p>
+          <p className="mt-3 truncate text-[11px] text-[#5C5148]">/blog/{slug || "alamat-artikel"}</p>
+          <p className="truncate text-base text-[#1A0DAB]">{title || "Judul artikel"}</p>
+          <p className="line-clamp-2 text-xs leading-relaxed text-[#5C5148]">{excerpt || "Ringkasan akan tampil di sini."}</p>
+          {headings.length > 0 && (
+            <>
+              <p className="mt-5 text-xs font-medium text-[#5C5148]">Daftar isi</p>
+              <ul className="mt-2 space-y-1">
+                {headings.map((heading, i) => (
+                  <li key={i}>
+                    <button type="button" onClick={() => jumpTo(heading)} className="w-full truncate rounded-md px-2 py-1.5 text-left text-xs hover:bg-[#FDF0DF]">
+                      {heading}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </form>
