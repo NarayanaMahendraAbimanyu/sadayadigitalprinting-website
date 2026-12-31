@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import BentoGrid from "@/components/site/BentoGrid";
 import { categoryLabel } from "@/lib/categories";
 import { SERVICE_CATEGORIES, serviceSlug } from "@/lib/services";
 import { cloudFit } from "@/lib/media";
 import type { Placed, Slot } from "@/lib/bento";
-import { gsap, useGSAP, revealBatch } from "@/lib/gsap";
 
 export type ShowcaseItem = {
   id: number;
@@ -157,13 +156,43 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
     return list;
   }, [visible, filter, service]);
 
-  useGSAP(
-    () => {
-      if (!root.current) return;
-      revealBatch(gsap.utils.toArray<HTMLElement>(".reveal-item", root.current));
-    },
-    { scope: root, dependencies: [filter, service, query, currentPage], revertOnUpdate: true }
-  );
+  useLayoutEffect(() => {
+    const container = root.current;
+    if (!container || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const targets = Array.from(container.querySelectorAll<HTMLElement>(".reveal-item, [data-reveal]")).filter(
+      (el) => !el.dataset.revealed
+    );
+    targets.forEach((el) => (el.style.opacity = "0"));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries
+          .filter((entry) => entry.isIntersecting)
+          .forEach((entry, i) => {
+            const el = entry.target as HTMLElement;
+            el.dataset.revealed = "true";
+            el.style.opacity = "";
+            el.animate(
+              [
+                { opacity: 0, transform: "translateY(32px) scale(0.98)" },
+                { opacity: 1, transform: "translateY(0) scale(1)" },
+              ],
+              { duration: 800, delay: i * 80, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
+            );
+            observer.unobserve(el);
+          });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+
+    return () => {
+      observer.disconnect();
+      targets.forEach((el) => (el.style.opacity = ""));
+    };
+  }, [filter, service, query, currentPage]);
 
   useEffect(() => {
     if (openIndex === null) return;
@@ -405,7 +434,7 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
         <div className="space-y-12 md:space-y-16">
           {groups.map((group) => (
             <section key={`${filter}-${service}-${group.key}`}>
-              {group.label && <h2 className="gp-in mb-4 text-xl font-bold tracking-tight md:mb-5 md:text-2xl">{group.label}</h2>}
+              {group.label && <h2 data-reveal className="mb-4 text-xl font-bold tracking-tight md:mb-5 md:text-2xl">{group.label}</h2>}
               <BentoGrid placed={group.placed} onOpen={(i: number) => setOpenIndex(group.start + i)} autoplay compact />
             </section>
           ))}
@@ -413,7 +442,7 @@ export default function GalleryShowcase({ items }: { items: ShowcaseItem[] }) {
       )}
 
       {totalPages > 1 && (
-        <nav aria-label="Halaman galeri" className="mt-14 flex flex-wrap items-center justify-center gap-2.5">
+        <nav data-reveal aria-label="Halaman galeri" className="mt-14 flex flex-wrap items-center justify-center gap-2.5">
           <button type="button" onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} aria-label="Halaman sebelumnya" className={`${pageButton} bg-[#EB8717]/10 text-[#EB8717]`}>
             <Icon d="m15 6-6 6 6 6" />
           </button>
