@@ -347,8 +347,8 @@ export default function HomePage() {
                     <div className="print-dots pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
                     <div className="relative">
                       <h2 className="mt-4 text-3xl font-semibold leading-[1.08] tracking-tight text-[#1F1A17] sm:text-5xl">
-                        <MaskLine>Konsultasi dengan</MaskLine>
-                        <MaskLine className="text-[#EB8717]">Kami.</MaskLine>
+                        <MaskLine>Silakan Konsultasi</MaskLine>
+                        <MaskLine className="text-[#EB8717]">Dengan Kami.</MaskLine>
                       </h2>
                       <p className="reveal-item mt-4 max-w-sm text-sm leading-relaxed text-[#3c3c3c]/80 sm:text-base">
                         Ceritakan kebutuhan cetakmu, kami bantu pilihkan bahan dan ukuran yang pas, lengkap dengan penawaran yang cepat dan jelas.

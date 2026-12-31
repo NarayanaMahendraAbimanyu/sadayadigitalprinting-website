@@ -18,6 +18,7 @@ type DbRow = {
   id: number;
   title: string;
   category: string;
+  service: string | null;
   image_url: string;
   media_type: string;
   orientation: string;
@@ -53,7 +54,7 @@ function CropMark({ className }: { className: string }) {
 
 async function GalleryContent() {
   const rows = (await sql`
-    SELECT id, title, category, image_url, media_type, orientation
+    SELECT id, title, category, service, image_url, media_type, orientation
     FROM gallery
     ORDER BY created_at DESC
   `) as unknown as DbRow[];
@@ -62,6 +63,7 @@ async function GalleryContent() {
     id: r.id,
     title: r.title,
     category: r.category,
+    service: r.service,
     url: r.image_url,
     video: r.media_type === "video",
     landscape: r.orientation === "landscape",

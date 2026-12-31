@@ -153,12 +153,12 @@ export default function BentoGrid({
   return (
     <div ref={box} className={`flex flex-wrap items-start justify-start ${compact ? "[&_img]:object-contain [&_video]:object-contain" : ""}`} style={{ columnGap: GAP, rowGap: GAP * 2 }}>
       {placed.map(({ item }, index) => {
-        const cls = "reveal-item group block min-w-0 text-left outline-none";
+        const cls = "reveal-item group block min-w-0 cursor-pointer text-left outline-none";
 
         const body = (
           <>
             <span
-              className="relative block overflow-hidden rounded-2xl bg-[#EB8717]/10 group-focus-visible:ring-4 group-focus-visible:ring-[#EB8717]"
+              className="relative block overflow-hidden rounded-xl bg-[#f5f4f2] transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_12px_28px_-12px_rgba(43,43,43,0.35)] group-focus-visible:ring-2 group-focus-visible:ring-[#EB8717] group-focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none"
               style={{ aspectRatio: ratios[index] }}
             >
               <Media
@@ -169,21 +169,22 @@ export default function BentoGrid({
                 onRatio={(ratio) => save(item.url, ratio)}
               />
 
+              <span className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-[#2b2b2b]/10 transition-colors group-hover:ring-[#EB8717]" />
+
               {item.video && (
-                <span className="pointer-events-none absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#EB8717] shadow-md">
-                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <span className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 rounded-full bg-[#EB8717]/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                  <svg className="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M8 5v14l11-7z" />
                   </svg>
+                  Video
                 </span>
               )}
-
-              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 origin-left scale-x-0 bg-[#EB8717] transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />
             </span>
 
-            <span className="mt-2.5 block truncate text-xs font-medium text-[#2b2b2b] transition-colors group-hover:text-[#EB8717] sm:text-sm">
+            <span className="mt-3 block truncate text-[13px] font-semibold leading-snug text-[#2b2b2b] transition-colors group-hover:text-[#B25E03] sm:text-[15px]">
               {item.title}
             </span>
-            <span className="block truncate text-[11px] text-[#2b2b2b]/70 sm:text-xs">
+            <span className="mt-0.5 block truncate text-xs text-[#2b2b2b]/60 sm:text-[13px]">
               {categoryLabel(item.category)}
             </span>
           </>
